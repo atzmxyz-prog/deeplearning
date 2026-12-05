@@ -8,3 +8,5 @@ core.*
 data/processed/news_filtered.csv
 models/finbert/model.safetensors
 models/finbert/.cache/
+
+deeplearning_paper/individual_security_2026_q3.zip
