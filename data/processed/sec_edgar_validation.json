@@ -1,0 +1,125 @@
+{
+  "manifest": "/mnt/Share-drive/sec_edgar/manifest.jsonl",
+  "out_dir": "/mnt/Share-drive/sec_edgar",
+  "rows": 3895,
+  "tickers": [
+    "AAPL",
+    "AMD",
+    "AMZN",
+    "BAC",
+    "CVX",
+    "GOOGL",
+    "GS",
+    "JNJ",
+    "JPM",
+    "KO",
+    "LLY",
+    "MSFT",
+    "NVDA",
+    "WMT",
+    "XOM"
+  ],
+  "forms": {
+    "8-K": 3054,
+    "10-Q": 631,
+    "10-K": 210
+  },
+  "date_range": [
+    "2010-01-11",
+    "2023-12-08"
+  ],
+  "total_bytes": 3412426818,
+  "checks": {
+    "manifest_rows": 3895,
+    "unique_document_ids": 3895,
+    "duplicate_document_ids": 0,
+    "missing_files": 0,
+    "size_mismatch": 0,
+    "bad_url": 0,
+    "content_suspect": 0,
+    "error_status": 0,
+    "orphan_files": 0,
+    "invalid_forms": 0,
+    "outside_date_range": 0,
+    "missing_acceptance": 0
+  },
+  "coverage": {
+    "AAPL": {
+      "8-K": 134,
+      "10-Q": 42,
+      "10-K": 14
+    },
+    "AMD": {
+      "8-K": 189,
+      "10-Q": 42,
+      "10-K": 14
+    },
+    "AMZN": {
+      "8-K": 136,
+      "10-K": 14,
+      "10-Q": 42
+    },
+    "BAC": {
+      "10-Q": 42,
+      "8-K": 225,
+      "10-K": 14
+    },
+    "CVX": {
+      "10-Q": 42,
+      "10-K": 14,
+      "8-K": 176
+    },
+    "GOOGL": {
+      "8-K": 150,
+      "10-K": 14,
+      "10-Q": 43
+    },
+    "GS": {
+      "10-Q": 42,
+      "10-K": 14,
+      "8-K": 411
+    },
+    "JNJ": {
+      "8-K": 185,
+      "10-Q": 42,
+      "10-K": 14
+    },
+    "JPM": {
+      "8-K": 466,
+      "10-Q": 42,
+      "10-K": 14
+    },
+    "KO": {
+      "8-K": 201,
+      "10-Q": 42,
+      "10-K": 14
+    },
+    "LLY": {
+      "10-Q": 42,
+      "8-K": 134,
+      "10-K": 14
+    },
+    "MSFT": {
+      "10-Q": 42,
+      "8-K": 159,
+      "10-K": 14
+    },
+    "NVDA": {
+      "8-K": 131,
+      "10-K": 14,
+      "10-Q": 42
+    },
+    "WMT": {
+      "10-Q": 42,
+      "8-K": 177,
+      "10-K": 14
+    },
+    "XOM": {
+      "8-K": 180,
+      "10-Q": 42,
+      "10-K": 14
+    }
+  },
+  "coverage_failures": [],
+  "passed": true
+}
