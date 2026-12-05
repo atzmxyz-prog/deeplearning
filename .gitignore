@@ -1,2 +1,10 @@
 .env
-.venv
+.venvc
+.notes/
+data/raw
+.kilo/
+.venv/
+core.*
+data/processed/news_filtered.csv
+models/finbert/model.safetensors
+models/finbert/.cache/

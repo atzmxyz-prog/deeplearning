@@ -1,0 +1,22 @@
+project:
+  name: RA-DT-LSTM
+  market: US
+  timezone: America/New_York
+  market_close_time: "16:00"
+
+stock_universe:
+  - { sector: Technology, ticker: AAPL,  company: Apple }
+  - { sector: Technology, ticker: MSFT,  company: Microsoft }
+  - { sector: Technology, ticker: NVDA,  company: NVIDIA }
+  - { sector: Technology, ticker: AMD,   company: Advanced Micro Devices }
+  - { sector: Technology, ticker: GOOGL, company: Alphabet }
+  - { sector: Financial,  ticker: JPM,   company: JPMorgan Chase }
+  - { sector: Financial,  ticker: BAC,   company: Bank of America }
+  - { sector: Financial,  ticker: GS,    company: Goldman Sachs }
+  - { sector: Healthcare, ticker: JNJ,   company: Johnson & Johnson }
+  - { sector: Healthcare, ticker: LLY,   company: Eli Lilly }
+  - { sector: Consumer,   ticker: AMZN,  company: Amazon }
+  - { sector: Consumer,   ticker: WMT,   company: Walmart }
+  - { sector: Consumer,   ticker: KO,    company: Coca-Cola }
+  - { sector: Energy,     ticker: XOM,   company: Exxon Mobil }
+  - { sector: Energy,     ticker: CVX,   company: Chevron }
