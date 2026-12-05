@@ -1,0 +1,107 @@
+{
+  "source": "data/raw/prices",
+  "output": "data/processed/prices_checked",
+  "created_utc": "2026-12-05T05:15:06.339627+00:00",
+  "tickers": [
+    "AAPL",
+    "AMD",
+    "AMZN",
+    "BAC",
+    "CVX",
+    "GOOGL",
+    "GS",
+    "JNJ",
+    "JPM",
+    "KO",
+    "LLY",
+    "MSFT",
+    "NVDA",
+    "WMT",
+    "XOM"
+  ],
+  "rows": 165724,
+  "fills": [
+    {
+      "ticker": "BAC",
+      "old_end": "2020-07-02",
+      "new_end": "2023-12-28",
+      "appended": 878,
+      "dropped": 1,
+      "scale_ratio": 1.0000000393098902,
+      "worst_return": 0.3420588381210793,
+      "worst_date": "2009-01-20"
+    },
+    {
+      "ticker": "GOOGL",
+      "old_end": "2020-04-01",
+      "new_end": "2023-12-28",
+      "appended": 942,
+      "dropped": 0,
+      "scale_ratio": 19.99999955695377,
+      "worst_return": 0.18225111365458324,
+      "worst_date": "2008-04-18"
+    }
+  ],
+  "files": {
+    "AAPL.csv": {
+      "rows": 10852,
+      "sha256": "2a0ad0f198a8df5af7fd46494388661bd3bba775fe6a862dc5f342dab4a7af60"
+    },
+    "AMD.csv": {
+      "rows": 11040,
+      "sha256": "22aacfcd96f915878fa844a117a83b2ab266f7db7fedb0b65d6e6473d531fb4a"
+    },
+    "AMZN.csv": {
+      "rows": 6700,
+      "sha256": "1103253a7e2962dbcda42a8d9fb95ab377b1f168c09726a558080197720726cb"
+    },
+    "BAC.csv": {
+      "rows": 12826,
+      "sha256": "392f513e6a4a4b152d7d7f73599330c6ccfd874e954195e5545f6cb03e7fa0df"
+    },
+    "CVX.csv": {
+      "rows": 15605,
+      "sha256": "fb6fcf51685112d2261fc2bbca0bb71d1a5abb91772309241fb737c0d1c188cb"
+    },
+    "GOOGL.csv": {
+      "rows": 4874,
+      "sha256": "dd086c030fb73e5fcb90fd709503cd85fdc0000a28d82ae9565c6c5417d232cd"
+    },
+    "GS.csv": {
+      "rows": 6205,
+      "sha256": "ff5198a227ba6aa56763eb4f2548303b4223b67a1c4a1783273a78ce2296e712"
+    },
+    "JNJ.csv": {
+      "rows": 15605,
+      "sha256": "1c0e03119a255eecf20e572f8daf677a90576fab990e44c83fdadc52ece04114"
+    },
+    "JPM.csv": {
+      "rows": 11040,
+      "sha256": "cce466e5ba3217b8fcbd9ca935c6efcfe5bd28702d5af4fafc9400dceb63cf23"
+    },
+    "KO.csv": {
+      "rows": 15606,
+      "sha256": "7592c8323c0333963d5b78a0f7b799f32ac852625f971bef9f225afd602d6e82"
+    },
+    "LLY.csv": {
+      "rows": 13006,
+      "sha256": "e66c9e8ba8addfbf9c265f3b0d6d4d5dfb415982ebed5b0f720a229a6837ab32"
+    },
+    "MSFT.csv": {
+      "rows": 9526,
+      "sha256": "9c1c03cdf8dec2a7376f7e68e5af311ace027ef2f73ce22d4fccb212caffa6e4"
+    },
+    "NVDA.csv": {
+      "rows": 6275,
+      "sha256": "4a19bbb6e3017da7cd39e33329fa82f93513783a069ca2c606a350758083c6a1"
+    },
+    "WMT.csv": {
+      "rows": 12946,
+      "sha256": "98f642d5d39e1d3794b23d90649c9988bfb2764acc59a42312573cf406b821e5"
+    },
+    "XOM.csv": {
+      "rows": 13618,
+      "sha256": "32b1a9a780cd445aeae384d5d378041c4116da8b016a2fb024513fba2764937a"
+    }
+  }
+}
