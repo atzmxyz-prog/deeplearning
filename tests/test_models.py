@@ -1,0 +1,45 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import numpy as np
+import torch
+
+from src.models.bilstm import BiLSTMForecaster
+from src.models.lstm import LSTMForecaster
+from src.models.xgboost import make_xgboost, summarize_windows
+
+
+def test_lstm_forward():
+    model = LSTMForecaster(8).eval()
+    yret, logit = model(torch.randn(4, 60, 8))
+    assert yret.shape == (4,)
+    assert logit.shape == (4,)
+
+
+def test_bilstm_forward():
+    model = BiLSTMForecaster(8).eval()
+    yret, logit = model(torch.randn(3, 60, 8))
+    assert yret.shape == (3,)
+    assert logit.shape == (3,)
+
+
+def test_xgboost_fit_predict():
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(20, 60, 8))
+    y = rng.normal(size=20)
+    F = summarize_windows(X)
+    assert F.shape == (20, 24)
+    model = make_xgboost(n_estimators=5)
+    model.fit(F, y)
+    assert model.predict(F).shape == (20,)
+
+
+if __name__ == "__main__":
+    for name, fn in sorted(globals().items()):
+        if name.startswith("test_") and callable(fn):
+            fn()
+            print(f"{name}: ok")
