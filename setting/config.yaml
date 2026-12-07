@@ -20,3 +20,30 @@ stock_universe:
   - { sector: Consumer,   ticker: KO,    company: Coca-Cola }
   - { sector: Energy,     ticker: XOM,   company: Exxon Mobil }
   - { sector: Energy,     ticker: CVX,   company: Chevron }
+
+models:
+  random_walk: {}
+  arima:
+    order: [1, 1, 0]
+  lstm:
+    hidden: 64
+    layers: 2
+    dropout: 0.2
+    bidirectional: false
+  xgboost:
+    n_estimators: 300
+    max_depth: 4
+    learning_rate: 0.05
+    subsample: 0.8
+    colsample_bytree: 0.8
+    n_jobs: -1
+    random_state: 42
+
+training:
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 256
+  max_epochs: 25
+  patience: 5
+  grad_clip: 1.0
+
