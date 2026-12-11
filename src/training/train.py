@@ -22,11 +22,17 @@ def run_epoch(
     device = next(model.parameters()).device
     total, count = 0.0, 0
     with torch.set_grad_enabled(train):
-        for xb, yb_ret, yb_dir in loader:
+        for batch in loader:
+            if len(batch) == 4:
+                xb, news, yb_ret, yb_dir = batch
+                news = news.to(device)
+            else:
+                xb, yb_ret, yb_dir = batch
+                news = None
             xb = xb.to(device)
             yb_ret = yb_ret.to(device)
             yb_dir = yb_dir.to(device)
-            pred_ret, logit = model(xb)
+            pred_ret, logit = model(xb, news) if news is not None else model(xb)
             loss = criterion(pred_ret, logit, yb_ret, yb_dir)
             if train:
                 optimizer.zero_grad()

@@ -8,6 +8,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 import torch
 
+from src.models.attention import AttentionBiLSTM
+from src.models.fusion import ConcatFusion
 from src.models.bilstm import BiLSTMForecaster
 from src.models.lstm import LSTMForecaster
 from src.models.xgboost import make_xgboost, summarize_windows
@@ -27,6 +29,13 @@ def test_bilstm_forward():
     assert logit.shape == (3,)
 
 
+def test_attention_bilstm_forward():
+    model = AttentionBiLSTM(8).eval()
+    yret, logit = model(torch.randn(3, 60, 8))
+    assert yret.shape == (3,)
+    assert logit.shape == (3,)
+
+
 def test_xgboost_fit_predict():
     rng = np.random.default_rng(0)
     X = rng.normal(size=(20, 60, 8))
@@ -36,6 +45,13 @@ def test_xgboost_fit_predict():
     model = make_xgboost(n_estimators=5)
     model.fit(F, y)
     assert model.predict(F).shape == (20,)
+
+
+def test_concat_fusion_forward():
+    model = ConcatFusion(8, news_dim=16, hidden=8, layers=1).eval()
+    yret, logit = model(torch.randn(3, 60, 8), torch.randn(3, 16))
+    assert yret.shape == (3,)
+    assert logit.shape == (3,)
 
 
 if __name__ == "__main__":
