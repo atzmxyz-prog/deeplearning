@@ -143,6 +143,37 @@ def test_filter_news_failure_preserves_existing_output():
         assert out.read_text() == "old"
 
 
+def test_filter_news_keeps_title_only_articles():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        src = root / "news.csv"
+        out = root / "out.csv"
+        pd.DataFrame(
+            [
+                {
+                    "Date": "2015-01-02T12:00:00Z",
+                    "Stock_symbol": "AAA",
+                    "Article_title": "Company reports a material event with no body",
+                    "Article": "",
+                    "Publisher": "p",
+                    "Url": "u1",
+                },
+                {
+                    "Date": "2015-01-03T12:00:00Z",
+                    "Stock_symbol": "AAA",
+                    "Article_title": "",
+                    "Article": "",
+                    "Publisher": "p",
+                    "Url": "u2",
+                },
+            ]
+        ).to_csv(src, index=False)
+        result = filter_news(src, out, ["AAA"], start="2015-01-01", end="2015-02-01", verbose=False)
+        kept = pd.read_csv(out)
+        assert result["kept"] == 1
+        assert kept["title"].tolist() == ["Company reports a material event with no body"]
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

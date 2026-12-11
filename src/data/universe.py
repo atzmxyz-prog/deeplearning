@@ -120,7 +120,7 @@ def filter_news(
                     title = str(getattr(row, "Article_title", "") or "").strip()
                     article = str(getattr(row, "Article", "") or "").strip()
                     url = str(getattr(row, "Url", "") or "").strip()
-                    if len(article) < 50:
+                    if len(article) < 50 and len(title) < 20:
                         continue
                     key_text = title.lower() if title else url
                     key = hashlib.md5(
