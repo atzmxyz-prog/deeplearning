@@ -14,4 +14,16 @@ deeplearning_paper/individual_security_2026_q3.zip
 __pycache__/
 *.py[cod]
 .pytest_cache/
-experiments/
+data/index/
+data/processed/news_filtered_30.csv
+data/processed/prices_checked_30/
+data/features_30/
+data/index_30/
+data/results_30/
+experiments/**/checkpoint.pt
+experiments/**/predictions.csv
+experiments/**/tensorboard/
+experiments/**/train.log
+experiments/E05_features/
+data/processed/news_daily_30.csv
+data/processed/news_daily_et_30.csv
