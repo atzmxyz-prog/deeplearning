@@ -14,6 +14,74 @@ wget https://huggingface.co/datasets/Zihan1004/FNSPID/resolve/main/Stock_news/na
 ```
 
 
+## Universe 30 (2026-12-08)
+
+Dự án dùng 30 mã từ FNSPID gốc (không dùng dataset ngoài), chọn theo tiêu chí có giá đến
+2023-12-28 và có tin tức trong giai đoạn 2009-2023. Danh sách nằm trong `setting/config.yaml`.
+
+Artifact:
+
+- `data/processed/prices_checked_30/` — giá 30 mã trích từ `full_history.zip`
+- `data/processed/news_filtered_30.csv` — 132.597 tin, 30 mã
+- `data/features_30/` — đặc trưng/cửa sổ (104.566 cửa sổ)
+- `data/processed/news_daily_30.csv`, `news_daily_et_30.csv` — sentiment FinBERT
+- `data/index_30/` — docs + BM25 + dense
+
+Rebuild:
+
+```bash
+python -m src.data.universe
+python -m src.data.pipeline
+python -m src.data.sentiment
+
+python -m jupyter nbconvert --to notebook --execute src/notebooks/dataset/04_build_retrieval.ipynb
+```
+
+
+## Experiment storage
+
+Mỗi experiment dùng một ID cố định; seed là thư mục con, không phải experiment mới:
+
+```text
+experiments/
+  E04_lstm/
+    experiment.yaml
+    record.md
+    seed_metrics.csv
+    summary.csv
+    seeds/
+      seed_13/
+        config.yaml
+        metrics.json
+        predictions.csv      # ignored by git
+        checkpoint.pt         # ignored by git
+      seed_42/
+```
+
+Notebook model chạy vòng lặp `DEFAULT_SEEDS` và ghi vào layout trên. Các file nhỏ
+(`experiment.yaml`, `metrics.json`, `summary.csv`) được track; checkpoint/prediction bị ignore.
+
+
+## Dataset notebooks
+
+Pipeline dữ liệu theo `stock_universe` nằm trong `src/notebooks/dataset/`.
+Hiện tại `project.dataset_id = "30"` và universe có 30 mã. Đổi `dataset_id` cùng danh sách
+`stock_universe` để sinh bộ artifact với hậu tố khác.
+
+- `00_build_universe.ipynb` — trích giá + lọc tin FNSPID theo config
+- `01_audit_prices.ipynb` — kiểm tra coverage, gap, extreme, basis
+- `02_build_price_features.ipynb` — tạo feature/window theo `data.output_dir`
+- `03_finbert_daily.ipynb` — sentiment ngày UTC + ET
+- `04_build_retrieval.ipynb` — docs + BM25 + dense
+- `05_dataset_manifest.ipynb` — khóa phiên bản, ghi hash
+
+RQ2:
+
+- `src/notebooks/rag/rq2_retrieval.ipynb` — chạy BM25/dense/hybrid và tổng hợp kết quả
+
+Các notebook data prep cũ đã được đánh dấu superseded; `checkdata.ipynb` được chuyển vào
+`src/notebooks/_legacy_15/`.
+
 
 # Dữ liệu processed
 
@@ -23,7 +91,7 @@ sẽ được upload lên github.
 
 | Nhánh | Nội dung |
 | --- | --- |
-| `research/data-collection` | Thu thập FNSPID, SEC EDGAR và kiểm tra dữ liệu giá |
+| `research/data-collection` | Thu thập FNSPID và kiểm tra dữ liệu giá |
 | `research/news-preprocessing` | Tiền xử lý tin tức và tổng hợp theo ngày |
 | `research/feature-engineering` | Xây dựng và phân tích đặc trưng giá |
 | `research/baselines` | Mô hình baseline và dự báo horizon-5 |

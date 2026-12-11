@@ -1,6 +1,6 @@
 ---
 created_at: 2026-11-21T20:31:32+07:00
-modified_at: 2026-12-04T15:00:21+07:00
+modified_at: 2026-12-11T03:17:47+07:00
 ---
 # CHƯƠNG 1. GIỚI THIỆU
 
@@ -34,7 +34,7 @@ LSTM là một biến thể của Recurrent Neural Network (RNN), được thi�
 
 Trong nghiên cứu của Fischer và Krauss [5], kiến trúc LSTM được ứng dụng vào việc dự báo biến động giá cổ phiếu thuộc chỉ số S&P 500. Nghiên cứu này cung cấp một cơ sở thực nghiệm quan trọng cho việc sử dụng mạng LSTM trong các bài toán phân tích và dự báo thị trường chứng khoán.
 
-Tuy nhiên, các mô hình LSTM truyền thống chủ yếu khai thác những đặc trưng được biểu diễn dưới dạng số. Những thông tin có giá trị được trình bày trong tin tức tài chính, báo cáo kết quả kinh doanh và các hồ sơ công bố của doanh nghiệp thường không được tích hợp trực tiếp vào biểu diễn đầu vào của mô hình Đây là một hạn chế đáng quan tâm khi thông tin tài chính bên ngoài có thể cung cấp ngữ cảnh giúp giải thích những biến động của thị trường.
+Tuy nhiên, các mô hình LSTM truyền thống chủ yếu khai thác những đặc trưng được biểu diễn dưới dạng số. Những thông tin có giá trị được trình bày trong tin tức tài chính thường không được tích hợp trực tiếp vào biểu diễn đầu vào của mô hình Đây là một hạn chế đáng quan tâm khi thông tin tài chính bên ngoài có thể cung cấp ngữ cảnh giúp giải thích những biến động của thị trường.
 
 ### 1.1.3. Vai trò của thông tin tài chính trong dự báo chứng khoán
 
@@ -97,7 +97,7 @@ Các mô hình dự báo chuỗi thời gian truyền thống thường sử d�
 
 Tin tức tài chính chứa nhiều thông tin có giá trị đối với việc phân tích thị trường. Tuy nhiên, các nguồn thông tin này tồn tại dưới dạng văn bản với độ dài, cấu trúc và mức độ liên quan khác nhau. Một số vấn đề cần giải quyết bao gồm:
 
-- **Khối lượng dữ liệu lớn:** Một doanh nghiệp có thể xuất hiện trong hàng nghìn bài báo và tài liệu công bố.
+- **Khối lượng dữ liệu lớn:** Một doanh nghiệp có thể xuất hiện trong hàng nghìn bài báo tài chính.
 - **Tính không đồng nhất:** Các nguồn tin tức có cấu trúc, ngôn ngữ và mục đích khác nhau.
 - **Mức độ liên quan:** Không phải tài liệu nào đề cập đến một doanh nghiệp cũng có ảnh hưởng đến giá cổ phiếu.
 - **Tính thời gian:** Một tài liệu chỉ có thể được sử dụng nếu nó đã được công khai tại thời điểm dự báo.
@@ -147,7 +147,7 @@ Từ ba vấn đề trên, nghiên cứu đề xuất xây dựng một mô hìn
 
 Bài toán được định nghĩa như sau:
 
-Cho một tập dữ liệu lịch sử của cổ phiếu và tập hợp tài liệu tài chính được công bố trước thời điểm dự báo $t$, mô hình cần học một hàm dự báo:
+Cho một tập dữ liệu lịch sử của cổ phiếu và tập hợp tin tức tài chính được công bố trước thời điểm dự báo $t$, mô hình cần học một hàm dự báo:
 
 $$
 f_\theta(X_t,D_t)= (\hat r_{t+1},\hat y_{t+1})
@@ -355,7 +355,7 @@ Hiệu quả của mô hình được đánh giá trên hai khía cạnh:
 
 Để tránh mở rộng đề tài quá mức, nghiên cứu không tập trung vào:
 
-- Khai thác hồ sơ công bố doanh nghiệp từ SEC EDGAR (10-K, 10-Q, 8-K); nghiên cứu chỉ sử dụng tin tức tài chính làm nguồn thông tin bên ngoài.
+- Nghiên cứu chỉ sử dụng tin tức tài chính làm nguồn thông tin bên ngoài; không khai thác hồ sơ công bố doanh nghiệp.
 - Dự báo biến động giá theo từng giây hoặc từng phút.
 - Xây dựng mô hình ngôn ngữ lớn từ đầu.
 - Huấn luyện lại toàn bộ FinBERT [8] từ dữ liệu thô.
@@ -438,7 +438,7 @@ Sự phát triển của Machine Learning đã tạo ra những hướng tiếp 
 
 Kumbure và cộng sự [1] đã thực hiện một nghiên cứu tổng quan về các kỹ thuật Machine Learning và tập dữ liệu được sử dụng trong dự báo thị trường chứng khoán. Nghiên cứu chỉ ra rằng các chỉ báo kỹ thuật như lợi suất (returns) và Relative Strength Index (RSI) là những biến đầu vào phổ biến. Đồng thời, các mô hình mạng nơ-ron và Support Vector Machine cũng được sử dụng rộng rãi trong lĩnh vực này. Tương tự, Sezer và cộng sự [2] đã thực hiện một nghiên cứu tổng quan có hệ thống về các phương pháp Deep Learning trong dự báo chuỗi thời gian tài chính, tập trung vào các công trình được công bố từ năm 2005 đến năm 2019. Kết quả cho thấy các kiến trúc mạng nơ-ron hồi quy, đặc biệt là LSTM và GRU, là những hướng tiếp cận quan trọng.
 
-Tuy nhiên, dự báo thị trường chứng khoán vẫn là một bài toán phức tạp vì dữ liệu giá trong quá khứ không nhất thiết chứa đầy đủ thông tin liên quan đến biến động giá trong tương lai. Tin tức tài chính, thông báo doanh nghiệp, báo cáo công bố thông tin và các sự kiện kinh tế vĩ mô có thể cung cấp những thông tin chưa được phản ánh đầy đủ trong các chỉ báo thị trường truyền thống. Do đó, việc kết hợp dữ liệu thị trường có cấu trúc với thông tin tài chính bên ngoài là một hướng nghiên cứu đáng chú ý nhằm xây dựng các hệ thống dự báo toàn diện hơn.
+Tuy nhiên, dự báo thị trường chứng khoán vẫn là một bài toán phức tạp vì dữ liệu giá trong quá khứ không nhất thiết chứa đầy đủ thông tin liên quan đến biến động giá trong tương lai. Tin tức tài chính và các sự kiện kinh tế vĩ mô có thể cung cấp những thông tin chưa được phản ánh đầy đủ trong các chỉ báo thị trường truyền thống. Do đó, việc kết hợp dữ liệu thị trường có cấu trúc với thông tin tài chính bên ngoài là một hướng nghiên cứu đáng chú ý nhằm xây dựng các hệ thống dự báo toàn diện hơn.
 
 ### 2.1.2. Đặc điểm của chuỗi thời gian tài chính
 
@@ -744,7 +744,7 @@ Thakkar và Chaudhari [6] thực hiện một nghiên cứu tổng quan toàn di
 
 Sezer và cộng sự [2] cũng tổng quan các phương pháp Deep Learning trong dự báo chuỗi thời gian tài chính và xác định các kiến trúc hồi quy là những phương pháp quan trọng trong lĩnh vực này.
 
-Những nghiên cứu trên tạo cơ sở cho việc lựa chọn LSTM làm mô hình cơ sở trong nghiên cứu đề xuất. Tuy nhiên, các mô hình LSTM chỉ sử dụng dữ liệu số chủ yếu học từ những quan sát thị trường lịch sử. Chúng không tự động truy xuất tài liệu tài chính bên ngoài hoặc khai thác trực tiếp thông tin trong tin tức và báo cáo công bố của doanh nghiệp. Hạn chế này tạo động lực nghiên cứu việc tích hợp LSTM với cơ chế truy xuất thông tin tài chính.
+Những nghiên cứu trên tạo cơ sở cho việc lựa chọn LSTM làm mô hình cơ sở trong nghiên cứu đề xuất. Tuy nhiên, các mô hình LSTM chỉ sử dụng dữ liệu số chủ yếu học từ những quan sát thị trường lịch sử. Chúng không tự động truy xuất tài liệu tài chính bên ngoài hoặc khai thác trực tiếp thông tin trong tin tức tài chính. Hạn chế này tạo động lực nghiên cứu việc tích hợp LSTM với cơ chế truy xuất thông tin tài chính.
 
 ---
 
@@ -804,7 +804,7 @@ Cách tiếp cận này khác với RAG truyền thống vì đầu ra cuối c�
 
 ### 2.3.3. Tiền xử lý và chia đoạn tài liệu
 
-Các tài liệu tài chính có thể chứa lượng thông tin lớn, bao gồm mô tả doanh nghiệp, kết quả kinh doanh, các yếu tố rủi ro, phân tích của ban quản lý và báo cáo tài chính. Việc sử dụng toàn bộ tài liệu như một đơn vị embedding có thể tạo ra biểu diễn quá tổng quát, không thể hiện rõ các sự kiện tài chính cụ thể. Document Chunking là quá trình chia tài liệu thành các đoạn văn bản nhỏ hơn. Một tài liệu được biểu diễn:
+Các bài báo tài chính có thể chứa lượng thông tin lớn, bao gồm mô tả doanh nghiệp, kết quả kinh doanh và các sự kiện ảnh hưởng đến giá cổ phiếu. Việc sử dụng toàn bộ tài liệu như một đơn vị embedding có thể tạo ra biểu diễn quá tổng quát, không thể hiện rõ các sự kiện tài chính cụ thể. Document Chunking là quá trình chia tài liệu thành các đoạn văn bản nhỏ hơn. Một tài liệu được biểu diễn:
 
 $$
 D={w_1,w_2,\ldots,w_n}
@@ -1020,7 +1020,7 @@ Trong đó:
 
 **Ứng dụng trong nghiên cứu đề xuất**
 
-RA-DT-LSTM sẽ sử dụng các tài liệu tài chính lịch sử thỏa mãn điều kiện về thời gian tại thời điểm dự báo. Các tài liệu được công bố sau thời điểm dự báo sẽ bị loại khỏi tập ứng viên truy xuất. Quy tắc lọc thời gian được áp dụng trước bước xếp hạng tài liệu cuối cùng.
+RA-DT-LSTM sẽ sử dụng các tin tức tài chính lịch sử thỏa mãn điều kiện về thời gian tại thời điểm dự báo. Các bài báo được công bố sau thời điểm dự báo sẽ bị loại khỏi tập ứng viên truy xuất. Quy tắc lọc thời gian được áp dụng trước bước xếp hạng tài liệu cuối cùng.
 
 ---
 
@@ -1291,7 +1291,7 @@ Lin và cộng sự [9] đề xuất STACN, một mạng tích chập kết hợ
 
 ### 2.5.3. Biểu diễn cảm xúc tài chính
 
-Araci [8] giới thiệu FinBERT, một mô hình ngôn ngữ chuyên ngành tài chính dành cho phân tích cảm xúc. Nghiên cứu cho thấy tầm quan trọng của việc điều chỉnh mô hình ngôn ngữ tiền huấn luyện cho thuật ngữ chuyên ngành tài chính. FinBERT có liên quan đến đề tài vì cung cấp một bộ mã hóa tiềm năng cho tin tức và báo cáo tài chính. Tuy nhiên, phân loại cảm xúc và truy xuất tài liệu là hai thao tác khác nhau. FinBERT tạo ra biểu diễn văn bản hoặc dự đoán cảm xúc; nó không tự xác định những tài liệu lịch sử nào cần được truy xuất cho một thời điểm dự báo cụ thể. Do đó, phương pháp đề xuất tách biệt thành phần truy xuất tài liệu và thành phần mã hóa văn bản.
+Araci [8] giới thiệu FinBERT, một mô hình ngôn ngữ chuyên ngành tài chính dành cho phân tích cảm xúc. Nghiên cứu cho thấy tầm quan trọng của việc điều chỉnh mô hình ngôn ngữ tiền huấn luyện cho thuật ngữ chuyên ngành tài chính. FinBERT có liên quan đến đề tài vì cung cấp một bộ mã hóa tiềm năng cho tin tức tài chính. Tuy nhiên, phân loại cảm xúc và truy xuất tài liệu là hai thao tác khác nhau. FinBERT tạo ra biểu diễn văn bản hoặc dự đoán cảm xúc; nó không tự xác định những tài liệu lịch sử nào cần được truy xuất cho một thời điểm dự báo cụ thể. Do đó, phương pháp đề xuất tách biệt thành phần truy xuất tài liệu và thành phần mã hóa văn bản.
 
 ### 2.5.4. Retrieval-Augmented Time-Series Forecasting
 
@@ -1340,7 +1340,7 @@ Phần này so sánh những nghiên cứu có liên quan trực tiếp nhất v
 Các nghiên cứu cho thấy một số hướng tiếp cận có thể bổ sung cho nhau:
 
 Thứ nhất, LSTM đã được nghiên cứu trong học chuỗi tài chính và dự đoán biến động cổ phiếu.
-Thứ hai, các mô hình ngôn ngữ tài chính cung cấp khả năng biểu diễn chuyên biệt cho tin tức và báo cáo tài chính.
+Thứ hai, các mô hình ngôn ngữ tài chính cung cấp khả năng biểu diễn chuyên biệt cho tin tức tài chính.
 Thứ ba, những kiến trúc đa phương thức cho thấy cách kết hợp dữ liệu số và văn bản trong mô hình dự báo.
 Cuối cùng, các nghiên cứu dự báo tăng cường bằng truy xuất gần đây chứng minh tiềm năng của việc khai thác thông tin lịch sử hoặc thông tin bên ngoài
 

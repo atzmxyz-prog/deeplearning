@@ -1,0 +1,64 @@
+{
+  "dataset_version": "features_30",
+  "tickers": [
+    "NVDA",
+    "MU",
+    "WDC",
+    "ADBE",
+    "HPQ",
+    "AMAT",
+    "ADI",
+    "QCOM",
+    "WFC",
+    "USB",
+    "AIG",
+    "TRV",
+    "PNC",
+    "ABBV",
+    "GILD",
+    "MRK",
+    "BIIB",
+    "KO",
+    "PEP",
+    "NKE",
+    "COST",
+    "TJX",
+    "COP",
+    "OXY",
+    "EOG",
+    "FDX",
+    "CSX",
+    "DE",
+    "CMCSA",
+    "TMUS"
+  ],
+  "price_files": 30,
+  "windows": {
+    "train": 66977,
+    "val": 15120,
+    "test": 22469
+  },
+  "features": [
+    "logret",
+    "rsi",
+    "macd",
+    "sma10_ratio",
+    "sma20_ratio",
+    "vol20",
+    "vol_change",
+    "volume_z20"
+  ],
+  "news": {
+    "articles": 132597,
+    "tickers": 30
+  },
+  "docs": {
+    "path": "data/index_30/docs.pkl",
+    "documents": 132597
+  },
+  "hashes": {
+    "news_filtered": "cd96ef93f7d021023f44969d1b1f5499bf8f56dd273a82b5da2a291bada339d1",
+    "price_features": "b618b1959264cddac29af82c0e8731a8d53c76ce8c5fc5f9dc3eb0955689575f",
+    "price_windows": "b464cd6aafd228b71a465a70141fba00c842cd8430d62493a761d79338f8c614"
+  }
+}

@@ -1,0 +1,520 @@
+{
+  "tickers": [
+    "NVDA",
+    "MU",
+    "WDC",
+    "ADBE",
+    "HPQ",
+    "AMAT",
+    "ADI",
+    "QCOM",
+    "WFC",
+    "USB",
+    "AIG",
+    "TRV",
+    "PNC",
+    "ABBV",
+    "GILD",
+    "MRK",
+    "BIIB",
+    "KO",
+    "PEP",
+    "NKE",
+    "COST",
+    "TJX",
+    "COP",
+    "OXY",
+    "EOG",
+    "FDX",
+    "CSX",
+    "DE",
+    "CMCSA",
+    "TMUS"
+  ],
+  "prices": {
+    "NVDA": {
+      "rows": 6275,
+      "start": "1999-01-22",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "MU": {
+      "rows": 9975,
+      "start": "1984-06-01",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "WDC": {
+      "rows": 11387,
+      "start": "1978-10-31",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "ADBE": {
+      "rows": 9420,
+      "start": "1986-08-13",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "HPQ": {
+      "rows": 15605,
+      "start": "1962-01-02",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "AMAT": {
+      "rows": 11041,
+      "start": "1980-03-17",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "ADI": {
+      "rows": 11040,
+      "start": "1980-03-17",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "QCOM": {
+      "rows": 8070,
+      "start": "1991-12-13",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "WFC": {
+      "rows": 13006,
+      "start": "1972-06-01",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "USB": {
+      "rows": 12776,
+      "start": "1973-05-03",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "AIG": {
+      "rows": 12861,
+      "start": "1973-01-02",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": [
+        {
+          "date": "2008-09-15",
+          "close": 95.1999969482422,
+          "logret": -0.9362581620133223
+        },
+        {
+          "date": "2008-09-17",
+          "close": 41.0,
+          "logret": -0.6039160468320022
+        },
+        {
+          "date": "2009-03-16",
+          "close": 16.600000381469727,
+          "logret": 0.5068176253485555
+        }
+      ]
+    },
+    "TRV": {
+      "rows": 12133,
+      "start": "1975-11-17",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": [
+        {
+          "date": "1986-06-09",
+          "close": 10.8125,
+          "logret": -0.7355863638351021
+        }
+      ]
+    },
+    "PNC": {
+      "rows": 12133,
+      "start": "1975-11-17",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": [
+        {
+          "date": "2009-01-20",
+          "close": 22.0,
+          "logret": -0.534364602188095
+        }
+      ]
+    },
+    "ABBV": {
+      "rows": 2767,
+      "start": "2013-01-02",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "GILD": {
+      "rows": 8044,
+      "start": "1992-01-22",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "MRK": {
+      "rows": 13618,
+      "start": "1970-01-02",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "BIIB": {
+      "rows": 8132,
+      "start": "1991-09-17",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": [
+        {
+          "date": "2005-02-28",
+          "close": 38.650001525878906,
+          "logret": -0.5543161830082339
+        }
+      ]
+    },
+    "KO": {
+      "rows": 15606,
+      "start": "1962-01-02",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "PEP": {
+      "rows": 13006,
+      "start": "1972-06-01",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "NKE": {
+      "rows": 10861,
+      "start": "1980-12-02",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "COST": {
+      "rows": 9445,
+      "start": "1986-07-09",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "TJX": {
+      "rows": 9200,
+      "start": "1987-06-26",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": [
+        {
+          "date": "1989-06-15",
+          "close": 0.5429689884185791,
+          "logret": -0.5335855113703541
+        }
+      ]
+    },
+    "COP": {
+      "rows": 10587,
+      "start": "1981-12-31",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "OXY": {
+      "rows": 10587,
+      "start": "1981-12-31",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": [
+        {
+          "date": "2020-03-09",
+          "close": 12.510000228881836,
+          "logret": -0.7641098710438001
+        }
+      ]
+    },
+    "EOG": {
+      "rows": 8625,
+      "start": "1989-10-04",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "FDX": {
+      "rows": 11528,
+      "start": "1978-04-12",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "CSX": {
+      "rows": 10879,
+      "start": "1980-11-03",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": [
+        {
+          "date": "2020-07-06",
+          "close": 23.416667938232425,
+          "logret": -1.0786273929265517
+        }
+      ]
+    },
+    "DE": {
+      "rows": 13006,
+      "start": "1972-06-01",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "CMCSA": {
+      "rows": 11040,
+      "start": "1980-03-17",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    },
+    "TMUS": {
+      "rows": 4204,
+      "start": "2007-04-19",
+      "end": "2023-12-28",
+      "duplicates_dropped": 0,
+      "extreme_moves": []
+    }
+  },
+  "news": {
+    "scanned": 15549299,
+    "kept": 132597,
+    "keep_rate": 0.008527522687678719,
+    "per_ticker": {
+      "ABBV": 5140,
+      "ADBE": 4019,
+      "ADI": 1903,
+      "AIG": 3302,
+      "AMAT": 3167,
+      "BIIB": 4277,
+      "CMCSA": 6576,
+      "COP": 4668,
+      "COST": 6139,
+      "CSX": 2009,
+      "DE": 2824,
+      "EOG": 2453,
+      "FDX": 4016,
+      "GILD": 6984,
+      "HPQ": 3804,
+      "KO": 6910,
+      "MRK": 6781,
+      "MU": 5930,
+      "NKE": 6453,
+      "NVDA": 7928,
+      "OXY": 3484,
+      "PEP": 4440,
+      "PNC": 2148,
+      "QCOM": 5522,
+      "TJX": 2426,
+      "TMUS": 3828,
+      "TRV": 2319,
+      "USB": 2550,
+      "WDC": 2478,
+      "WFC": 8119
+    },
+    "output": "/home/TP/deeplearning/final/data/processed/news_filtered_30.csv"
+  },
+  "prices_dir": "/home/TP/deeplearning/final/data/processed/prices_checked_30",
+  "news_coverage": {
+    "ABBV": {
+      "articles": 5140,
+      "start": "2013-01-03",
+      "end": "2023-12-16",
+      "years": 11
+    },
+    "ADBE": {
+      "articles": 4019,
+      "start": "2009-12-17",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "ADI": {
+      "articles": 1903,
+      "start": "2010-01-05",
+      "end": "2023-12-16",
+      "years": 14
+    },
+    "AIG": {
+      "articles": 3302,
+      "start": "2009-10-21",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "AMAT": {
+      "articles": 3167,
+      "start": "2010-04-15",
+      "end": "2023-12-16",
+      "years": 14
+    },
+    "BIIB": {
+      "articles": 4277,
+      "start": "2010-02-09",
+      "end": "2023-12-16",
+      "years": 14
+    },
+    "CMCSA": {
+      "articles": 6576,
+      "start": "2009-11-17",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "COP": {
+      "articles": 4668,
+      "start": "2009-11-17",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "COST": {
+      "articles": 6139,
+      "start": "2010-02-17",
+      "end": "2023-12-16",
+      "years": 14
+    },
+    "CSX": {
+      "articles": 2009,
+      "start": "2010-04-15",
+      "end": "2023-12-16",
+      "years": 14
+    },
+    "DE": {
+      "articles": 2824,
+      "start": "2009-12-29",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "EOG": {
+      "articles": 2453,
+      "start": "2009-12-15",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "FDX": {
+      "articles": 4016,
+      "start": "2010-05-20",
+      "end": "2023-12-16",
+      "years": 14
+    },
+    "GILD": {
+      "articles": 6984,
+      "start": "2009-10-14",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "HPQ": {
+      "articles": 3804,
+      "start": "2009-10-14",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "KO": {
+      "articles": 6910,
+      "start": "2009-10-14",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "MRK": {
+      "articles": 6781,
+      "start": "2009-11-04",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "MU": {
+      "articles": 5930,
+      "start": "2013-02-07",
+      "end": "2023-12-16",
+      "years": 11
+    },
+    "NKE": {
+      "articles": 6453,
+      "start": "2009-11-22",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "NVDA": {
+      "articles": 7928,
+      "start": "2021-08-17",
+      "end": "2023-12-16",
+      "years": 3
+    },
+    "OXY": {
+      "articles": 3484,
+      "start": "2009-11-11",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "PEP": {
+      "articles": 4440,
+      "start": "2009-11-10",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "PNC": {
+      "articles": 2148,
+      "start": "2010-02-02",
+      "end": "2023-12-16",
+      "years": 14
+    },
+    "QCOM": {
+      "articles": 5522,
+      "start": "2010-02-01",
+      "end": "2023-12-16",
+      "years": 13
+    },
+    "TJX": {
+      "articles": 2426,
+      "start": "2010-04-09",
+      "end": "2023-12-16",
+      "years": 14
+    },
+    "TMUS": {
+      "articles": 3828,
+      "start": "2013-05-01",
+      "end": "2023-12-16",
+      "years": 11
+    },
+    "TRV": {
+      "articles": 2319,
+      "start": "2009-10-14",
+      "end": "2023-12-13",
+      "years": 15
+    },
+    "USB": {
+      "articles": 2550,
+      "start": "2009-12-28",
+      "end": "2023-12-16",
+      "years": 15
+    },
+    "WDC": {
+      "articles": 2478,
+      "start": "2010-04-28",
+      "end": "2023-12-15",
+      "years": 14
+    },
+    "WFC": {
+      "articles": 8119,
+      "start": "2015-11-09",
+      "end": "2023-12-15",
+      "years": 9
+    }
+  },
+  "news_path": "/home/TP/deeplearning/final/data/processed/news_filtered_30.csv"
+}
