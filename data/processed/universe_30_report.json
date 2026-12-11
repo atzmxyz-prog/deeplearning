@@ -297,89 +297,88 @@
   },
   "news": {
     "scanned": 15549299,
-    "kept": 132597,
-    "keep_rate": 0.008527522687678719,
+    "kept": 195216,
+    "keep_rate": 0.012554649569733015,
     "per_ticker": {
-      "ABBV": 5140,
-      "ADBE": 4019,
-      "ADI": 1903,
-      "AIG": 3302,
-      "AMAT": 3167,
-      "BIIB": 4277,
-      "CMCSA": 6576,
-      "COP": 4668,
+      "ABBV": 5879,
+      "ADBE": 5940,
+      "ADI": 3728,
+      "AIG": 4899,
+      "AMAT": 4044,
+      "BIIB": 6067,
+      "CMCSA": 8400,
+      "COP": 6271,
       "COST": 6139,
-      "CSX": 2009,
-      "DE": 2824,
-      "EOG": 2453,
-      "FDX": 4016,
-      "GILD": 6984,
-      "HPQ": 3804,
-      "KO": 6910,
-      "MRK": 6781,
-      "MU": 5930,
+      "CSX": 5393,
+      "DE": 4535,
+      "EOG": 4508,
+      "FDX": 8014,
+      "GILD": 11506,
+      "HPQ": 4312,
+      "KO": 9633,
+      "MRK": 9947,
+      "MU": 8855,
       "NKE": 6453,
-      "NVDA": 7928,
-      "OXY": 3484,
-      "PEP": 4440,
-      "PNC": 2148,
-      "QCOM": 5522,
-      "TJX": 2426,
-      "TMUS": 3828,
-      "TRV": 2319,
-      "USB": 2550,
-      "WDC": 2478,
-      "WFC": 8119
+      "NVDA": 10909,
+      "OXY": 6772,
+      "PEP": 6469,
+      "PNC": 3031,
+      "QCOM": 8337,
+      "TJX": 5658,
+      "TMUS": 4320,
+      "TRV": 4452,
+      "USB": 4264,
+      "WDC": 5875,
+      "WFC": 10606
     },
     "output": "/home/TP/deeplearning/final/data/processed/news_filtered_30.csv"
   },
-  "prices_dir": "/home/TP/deeplearning/final/data/processed/prices_checked_30",
   "news_coverage": {
     "ABBV": {
-      "articles": 5140,
-      "start": "2013-01-03",
+      "articles": 5879,
+      "start": "2013-01-02",
       "end": "2023-12-16",
       "years": 11
     },
     "ADBE": {
-      "articles": 4019,
-      "start": "2009-12-17",
+      "articles": 5940,
+      "start": "2009-08-17",
       "end": "2023-12-16",
       "years": 15
     },
     "ADI": {
-      "articles": 1903,
-      "start": "2010-01-05",
+      "articles": 3728,
+      "start": "2009-08-12",
       "end": "2023-12-16",
-      "years": 14
+      "years": 15
     },
     "AIG": {
-      "articles": 3302,
+      "articles": 4899,
       "start": "2009-10-21",
       "end": "2023-12-16",
       "years": 15
     },
     "AMAT": {
-      "articles": 3167,
+      "articles": 4044,
       "start": "2010-04-15",
       "end": "2023-12-16",
       "years": 14
     },
     "BIIB": {
-      "articles": 4277,
+      "articles": 6067,
       "start": "2010-02-09",
       "end": "2023-12-16",
       "years": 14
     },
     "CMCSA": {
-      "articles": 6576,
+      "articles": 8400,
       "start": "2009-11-17",
       "end": "2023-12-16",
       "years": 15
     },
     "COP": {
-      "articles": 4668,
-      "start": "2009-11-17",
+      "articles": 6271,
+      "start": "2009-08-10",
       "end": "2023-12-16",
       "years": 15
     },
@@ -390,58 +389,58 @@
       "years": 14
     },
     "CSX": {
-      "articles": 2009,
-      "start": "2010-04-15",
+      "articles": 5393,
+      "start": "2009-09-03",
       "end": "2023-12-16",
-      "years": 14
+      "years": 15
     },
     "DE": {
-      "articles": 2824,
-      "start": "2009-12-29",
+      "articles": 4535,
+      "start": "2009-08-07",
       "end": "2023-12-16",
       "years": 15
     },
     "EOG": {
-      "articles": 2453,
-      "start": "2009-12-15",
+      "articles": 4508,
+      "start": "2009-08-10",
       "end": "2023-12-16",
       "years": 15
     },
     "FDX": {
-      "articles": 4016,
-      "start": "2010-05-20",
+      "articles": 8014,
+      "start": "2009-09-13",
       "end": "2023-12-16",
-      "years": 14
+      "years": 15
     },
     "GILD": {
-      "articles": 6984,
-      "start": "2009-10-14",
+      "articles": 11506,
+      "start": "2009-09-11",
       "end": "2023-12-16",
       "years": 15
     },
     "HPQ": {
-      "articles": 3804,
+      "articles": 4312,
       "start": "2009-10-14",
       "end": "2023-12-16",
       "years": 15
     },
     "KO": {
-      "articles": 6910,
-      "start": "2009-10-14",
+      "articles": 9633,
+      "start": "2009-06-22",
       "end": "2023-12-16",
       "years": 15
     },
     "MRK": {
-      "articles": 6781,
-      "start": "2009-11-04",
+      "articles": 9947,
+      "start": "2009-07-27",
       "end": "2023-12-16",
       "years": 15
     },
     "MU": {
-      "articles": 5930,
-      "start": "2013-02-07",
+      "articles": 8855,
+      "start": "2011-04-20",
       "end": "2023-12-16",
-      "years": 11
+      "years": 13
     },
     "NKE": {
       "articles": 6453,
@@ -450,71 +449,72 @@
       "years": 15
     },
     "NVDA": {
-      "articles": 7928,
-      "start": "2021-08-17",
+      "articles": 10909,
+      "start": "2011-03-03",
       "end": "2023-12-16",
-      "years": 3
+      "years": 13
     },
     "OXY": {
-      "articles": 3484,
-      "start": "2009-11-11",
+      "articles": 6772,
+      "start": "2009-07-27",
       "end": "2023-12-16",
       "years": 15
     },
     "PEP": {
-      "articles": 4440,
-      "start": "2009-11-10",
+      "articles": 6469,
+      "start": "2009-09-10",
       "end": "2023-12-16",
       "years": 15
     },
     "PNC": {
-      "articles": 2148,
-      "start": "2010-02-02",
+      "articles": 3031,
+      "start": "2009-09-03",
       "end": "2023-12-16",
-      "years": 14
+      "years": 15
     },
     "QCOM": {
-      "articles": 5522,
+      "articles": 8337,
       "start": "2010-02-01",
-      "end": "2023-12-16",
-      "years": 13
-    },
-    "TJX": {
-      "articles": 2426,
-      "start": "2010-04-09",
       "end": "2023-12-16",
       "years": 14
     },
-    "TMUS": {
-      "articles": 3828,
-      "start": "2013-05-01",
+    "TJX": {
+      "articles": 5658,
+      "start": "2009-08-16",
       "end": "2023-12-16",
-      "years": 11
+      "years": 15
+    },
+    "TMUS": {
+      "articles": 4320,
+      "start": "2012-01-20",
+      "end": "2023-12-16",
+      "years": 12
     },
     "TRV": {
-      "articles": 2319,
+      "articles": 4452,
       "start": "2009-10-14",
       "end": "2023-12-13",
       "years": 15
     },
     "USB": {
-      "articles": 2550,
-      "start": "2009-12-28",
+      "articles": 4264,
+      "start": "2009-08-09",
       "end": "2023-12-16",
       "years": 15
     },
     "WDC": {
-      "articles": 2478,
-      "start": "2010-04-28",
+      "articles": 5875,
+      "start": "2009-11-09",
       "end": "2023-12-15",
-      "years": 14
+      "years": 15
     },
     "WFC": {
-      "articles": 8119,
-      "start": "2015-11-09",
+      "articles": 10606,
+      "start": "2011-12-20",
       "end": "2023-12-15",
-      "years": 9
+      "years": 13
     }
   },
-  "news_path": "/home/TP/deeplearning/final/data/processed/news_filtered_30.csv"
+  "news_path": "/home/TP/deeplearning/final/data/processed/news_filtered_30.csv",
+  "prices_dir": "/home/TP/deeplearning/final/data/processed/prices_checked_30"
 }

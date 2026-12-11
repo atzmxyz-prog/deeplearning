@@ -22,7 +22,7 @@ Dự án dùng 30 mã từ FNSPID gốc (không dùng dataset ngoài), chọn th
 Artifact:
 
 - `data/processed/prices_checked_30/` — giá 30 mã trích từ `full_history.zip`
-- `data/processed/news_filtered_30.csv` — 132.597 tin, 30 mã
+- `data/processed/news_filtered_30.csv` — 195.216 tin, 30 mã; bài cũ chỉ có tiêu đề vẫn được giữ
 - `data/features_30/` — đặc trưng/cửa sổ (104.566 cửa sổ)
 - `data/processed/news_daily_30.csv`, `news_daily_et_30.csv` — sentiment FinBERT
 - `data/index_30/` — docs + BM25 + dense
