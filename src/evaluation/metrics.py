@@ -32,7 +32,7 @@ def classification_metrics(
 ) -> dict[str, float]:
     y = np.asarray(y_true).astype(int)
     s = np.asarray(score, dtype=float)
-    p = (s >= threshold).astype(int)
+    p = (s > threshold).astype(int)
     tp = int(((p == 1) & (y == 1)).sum())
     tn = int(((p == 0) & (y == 0)).sum())
     fp = int(((p == 1) & (y == 0)).sum())

@@ -25,6 +25,13 @@ def test_metrics():
     assert abs(reg["RMSE"] - 0.5**0.5) < 1e-9
 
 
+def test_metrics_ties_are_down():
+    metrics = classification_metrics(np.array([0, 1]), np.array([0.5, 0.5]))
+    assert metrics["Accuracy"] == 0.5
+    assert metrics["Precision"] == 0.0
+    assert metrics["Recall"] == 0.0
+
+
 def test_stats():
     dates = np.repeat(pd.date_range("2024-01-01", periods=5), 6)
     score = np.tile(np.arange(6), 5)
