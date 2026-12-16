@@ -13,8 +13,13 @@ def predict(
     with torch.no_grad():
         for batch in loader:
             xb = batch[0].to(device)
-            news = batch[1].to(device) if len(batch) == 4 else None
-            pred_ret, logit = model(xb, news) if news is not None else model(xb)
+            if len(batch) == 5:
+                extra = (batch[1].to(device), batch[2].to(device))
+            elif len(batch) == 4:
+                extra = (batch[1].to(device),)
+            else:
+                extra = ()
+            pred_ret, logit = model(xb, *extra)
             preds.append(pred_ret.cpu())
             probs.append(torch.sigmoid(logit).cpu())
     return torch.cat(preds).numpy() * ret_std + ret_mean, torch.cat(probs).numpy()

@@ -84,6 +84,11 @@ models:
     hidden: 64
     layers: 2
     dropout: 0.2
+  ra_dt_lstm:
+    hidden: 64
+    layers: 2
+    dropout: 0.2
+    cross_heads: 4
   xgboost:
     n_estimators: 300
     max_depth: 4

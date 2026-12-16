@@ -12,8 +12,9 @@ import torch
 import yaml
 from torch.utils.data import DataLoader, TensorDataset
 
-from src.data.load import make_loader
+from src.data.load import make_doc_loader, make_loader
 from src.models.lstm import LSTMForecaster
+from src.models.ra_dt_lstm import RADTLSTM
 from src.training.helper import RunLogger, save_run
 from src.training.losses import DualTaskLoss
 from src.training.predict import predict
@@ -105,6 +106,26 @@ def test_save_run():
         assert (out / "metrics.json").exists()
         assert (out / "checkpoint.pt").exists()
         assert yaml.safe_load((out / "config.yaml").read_text()) == config
+
+
+def test_fit_doc_loader():
+    set_seed(0)
+    n, t, f, k, d = 16, 8, 3, 4, 6
+    Xp = torch.randn(n, t, f)
+    Xd = torch.randn(n, k, d)
+    mask = torch.ones(n, k, dtype=torch.bool)
+    mask[0] = False
+    yret = torch.randn(n)
+    ydir = (yret > 0).float()
+    loader = make_doc_loader(
+        Xp.numpy(), Xd.numpy(), mask.numpy(), yret.numpy(), ydir.numpy(), 0.0, 1.0, 8
+    )
+    model = RADTLSTM(f, d, hidden=8, layers=1, cross_heads=4)
+    model, history, best_val = fit(model, loader, loader, max_epochs=1, patience=1)
+    pred_ret, prob_up = predict(model, loader, 0.0, 1.0)
+    assert pred_ret.shape == (n,)
+    assert prob_up.shape == (n,)
+    assert len(history["train"]) == 1
 
 
 if __name__ == "__main__":

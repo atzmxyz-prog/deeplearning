@@ -10,6 +10,7 @@ import torch
 
 from src.models.attention import AttentionBiLSTM
 from src.models.fusion import ConcatFusion
+from src.models.ra_dt_lstm import RADTLSTM
 from src.models.bilstm import BiLSTMForecaster
 from src.models.lstm import LSTMForecaster
 from src.models.xgboost import make_xgboost, summarize_windows
@@ -52,6 +53,18 @@ def test_concat_fusion_forward():
     yret, logit = model(torch.randn(3, 60, 8), torch.randn(3, 16))
     assert yret.shape == (3,)
     assert logit.shape == (3,)
+
+
+def test_ra_dt_lstm_forward_with_masked_docs():
+    model = RADTLSTM(8, news_dim=16, hidden=8, layers=1, cross_heads=4).eval()
+    price = torch.randn(3, 60, 8)
+    docs = torch.randn(3, 5, 16)
+    mask = torch.tensor([[True, True, False, False, False], [True, False, False, False, False], [False, False, False, False, False]])
+    yret, logit = model(price, docs, mask)
+    assert yret.shape == (3,)
+    assert logit.shape == (3,)
+    assert torch.isfinite(yret).all()
+    assert torch.isfinite(logit).all()
 
 
 if __name__ == "__main__":
