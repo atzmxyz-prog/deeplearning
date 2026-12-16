@@ -27,3 +27,7 @@ experiments/**/train.log
 experiments/E05_features/
 data/processed/news_daily_30.csv
 data/processed/news_daily_et_30.csv
+data/processed/news_filtered_500.csv
+data/processed/prices_checked_500/
+data/features_500/
+data/index_500/
