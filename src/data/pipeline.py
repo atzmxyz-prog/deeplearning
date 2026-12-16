@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+
 import argparse
 import json
 from pathlib import Path
@@ -36,6 +38,8 @@ def _apply_dataset_paths(config: dict) -> dict:
 
 
 def load_config(path: str | Path | None = None) -> tuple[Path, dict]:
+    if path is None:
+        path = os.environ.get("RA_DT_CONFIG")
     config_path = Path(path) if path else project_root() / "setting" / "config.yaml"
     return project_root(config_path.parent), _apply_dataset_paths(yaml.safe_load(config_path.read_text()))
 
@@ -52,6 +56,7 @@ def load_prices(path: Path, ticker: str, repairs: dict) -> pd.DataFrame:
         raise ValueError(f"{path}: missing columns {missing}")
     for col in PRICE_COLUMNS:
         df[col] = pd.to_numeric(df[col], errors="coerce")
+    df["volume"] = df["volume"].astype(float)
     df = df.sort_values("date").reset_index(drop=True)
 
     bad = repairs.get("bad_rows", {}).get(ticker, [])

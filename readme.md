@@ -83,6 +83,37 @@ Các notebook data prep cũ đã được đánh dấu superseded; `checkdata.ip
 `src/notebooks/_legacy_15/`.
 
 
+## 500-ticker universe
+
+Tạo universe 500 mã:
+
+```bash
+python -m src.data.select_universe --config setting/config.yaml --n 500 --min-coverage 0.8
+```
+
+Kết quả:
+
+- `setting/config_500.yaml`
+- `setting/company_symbols.csv` (S&P 500 / 400 / 600)
+- `data/processed/universe_500_selection.csv`
+- `data/processed/universe_500_selection.json`
+
+Quy tắc chọn: giữ 30 mã hiện tại, ưu tiên công ty trong S&P 1500 theo thanh khoản
+với coverage timeline >= 0.8; nếu chưa đủ 500 thì bổ sung theo coverage cao nhất.
+
+Chạy pipeline 500 mã bằng biến môi trường:
+
+```bash
+export RA_DT_CONFIG=setting/config_500.yaml
+python -m src.data.universe
+python -m src.data.pipeline
+python -m src.data.sentiment
+python -m src.data.select_universe # không cần chạy lại nếu đã có config_500
+```
+
+Dữ liệu 500 mã được build bằng notebook `src/notebooks/dataset_500/00_build_500_dataset.ipynb`; các artifact nằm ở `data/..._500`.
+
+
 # Dữ liệu processed
 
 sẽ được upload lên github.

@@ -1,0 +1,11 @@
+{
+  "n": 500,
+  "min_coverage": 0.8,
+  "reason_counts": {
+    "top_company": 470,
+    "priority": 30
+  },
+  "coverage_min": 0.7856331629755821,
+  "coverage_max": 1.0,
+  "source_zip": "data/raw/full_history.zip"
+}

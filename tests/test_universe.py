@@ -12,6 +12,7 @@ import pandas as pd
 
 from src.data.pipeline import load_prices
 from src.data.universe import extract_prices, filter_news
+from src.data.select_universe import select_universe
 
 
 def _write_prices(path, dates, close, volume):
@@ -172,6 +173,20 @@ def test_filter_news_keeps_title_only_articles():
         kept = pd.read_csv(out)
         assert result["kept"] == 1
         assert kept["title"].tolist() == ["Company reports a material event with no body"]
+
+
+def test_select_universe_top_then_coverage():
+    stats = pd.DataFrame(
+        [
+            {"ticker": "AAA", "rows": 100, "coverage_ratio": 0.5, "dollar_volume_median": 1.0, "dollar_volume_mean": 1.0, "start": pd.Timestamp("2020-01-01"), "end": pd.Timestamp("2020-06-01")},
+            {"ticker": "BBB", "rows": 200, "coverage_ratio": 0.9, "dollar_volume_median": 10.0, "dollar_volume_mean": 10.0, "start": pd.Timestamp("2020-01-01"), "end": pd.Timestamp("2020-06-01")},
+            {"ticker": "CCC", "rows": 200, "coverage_ratio": 0.9, "dollar_volume_median": 20.0, "dollar_volume_mean": 20.0, "start": pd.Timestamp("2020-01-01"), "end": pd.Timestamp("2020-06-01")},
+            {"ticker": "DDD", "rows": 180, "coverage_ratio": 0.85, "dollar_volume_median": 5.0, "dollar_volume_mean": 5.0, "start": pd.Timestamp("2020-01-01"), "end": pd.Timestamp("2020-06-01")},
+        ]
+    )
+    selected = select_universe(stats, ["AAA"], top_companies=["CCC", "BBB"], n=4, min_coverage=0.8)
+    assert selected["ticker"].tolist() == ["AAA", "CCC", "BBB", "DDD"]
+    assert selected["reason"].tolist() == ["priority", "top_company", "top_company", "coverage_fill"]
 
 
 if __name__ == "__main__":
