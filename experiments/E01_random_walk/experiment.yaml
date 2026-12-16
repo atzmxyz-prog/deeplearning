@@ -1,0 +1,11 @@
+dataset_version: features_30
+experiment_id: E01_random_walk
+model: {}
+name: Random Walk
+seeds:
+- 13
+- 42
+- 7
+- 21
+- 99
+variant: null

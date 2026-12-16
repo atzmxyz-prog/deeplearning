@@ -1,0 +1,17 @@
+dataset_version: features_30
+experiment_id: E07_retrieval_concat
+model:
+  fusion: concat
+  news_dim: 768
+  price:
+    dropout: 0.2
+    hidden: 64
+    layers: 2
+name: Retrieval + concatenation
+seeds:
+- 13
+- 42
+- 7
+- 21
+- 99
+variant: dense

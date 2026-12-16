@@ -1,0 +1,14 @@
+dataset_version: features_30
+experiment_id: E06_attention_bilstm
+model:
+  dropout: 0.2
+  hidden: 64
+  layers: 2
+name: Attention-BiLSTM price-only baseline
+seeds:
+- 13
+- 42
+- 7
+- 21
+- 99
+variant: null

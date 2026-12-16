@@ -1,0 +1,15 @@
+dataset_version: features_30_w120
+experiment_id: E06_attention_bilstm_w120
+model:
+  dropout: 0.2
+  hidden: 64
+  layers: 2
+  window: 120
+name: Attention-BiLSTM window=120
+seeds:
+- 13
+- 42
+- 7
+- 21
+- 99
+variant: null

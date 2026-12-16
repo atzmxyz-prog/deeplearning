@@ -1,0 +1,14 @@
+dataset_version: features_30
+experiment_id: E05_feature_ablation
+model:
+  dropout: 0.2
+  hidden: 64
+  layers: 2
+name: 'Feature ablation: no_sma20_ratio'
+seeds:
+- 13
+- 42
+- 7
+- 21
+- 99
+variant: no_sma20_ratio

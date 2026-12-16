@@ -1,0 +1,50 @@
+experiment_id: E08_ra_dt_lstm
+name: RA-DT-LSTM
+status: pending
+dataset_version: features_30
+seeds: [13, 42, 7, 21, 99]
+
+model:
+  numerical_encoder: AttentionBiLSTM
+  text_encoder: FinBERT
+  text_embedding_dim: 768
+  top_k: 5
+  hidden: 64
+  layers: 2
+  dropout: 0.2
+  cross_heads: 4
+  fusion: cross_attention_gated
+  heads: [regression, classification]
+
+training:
+  optimizer: adamw
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 256
+  max_epochs: 25
+  patience: 5
+  grad_clip: 1.0
+  loss: huber_bce
+  loss_weight: 1.0
+
+retrieval:
+  method: hybrid
+  bm25_k1: 1.5
+  bm25_b: 0.75
+  alpha: 0.5
+  candidate_factor: 20
+  cutoff: "16:00 America/New_York"
+
+search:
+  notebook: src/notebooks/fusion/08_hyperparameter_search.ipynb
+  objective: validation_rmse
+  trials: 30
+  search_space:
+    hidden: [32, 64, 96, 128]
+    layers: [1, 2]
+    dropout: [0.1, 0.2, 0.3]
+    cross_heads: [2, 4, 8]
+    learning_rate: [0.0001, 0.003]
+    weight_decay: [0.00001, 0.01]
+    batch_size: [64, 128, 256]
+    loss_weight: [0.5, 1.0, 2.0]

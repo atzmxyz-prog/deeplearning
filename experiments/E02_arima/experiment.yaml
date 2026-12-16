@@ -1,0 +1,15 @@
+dataset_version: features_30
+experiment_id: E02_arima
+model:
+  order:
+  - 1
+  - 1
+  - 0
+name: ARIMA
+seeds:
+- 13
+- 42
+- 7
+- 21
+- 99
+variant: null

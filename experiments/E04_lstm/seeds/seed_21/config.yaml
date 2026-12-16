@@ -1,0 +1,14 @@
+models:
+  lstm:
+    bidirectional: false
+    dropout: 0.2
+    hidden: 64
+    layers: 2
+seed: 21
+training:
+  batch_size: 256
+  grad_clip: 1.0
+  learning_rate: 0.001
+  max_epochs: 25
+  patience: 5
+  weight_decay: 0.0001

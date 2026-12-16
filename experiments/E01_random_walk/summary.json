@@ -1,0 +1,121 @@
+{
+  "experiment_id": "E01_random_walk",
+  "variant": null,
+  "seeds": [
+    7,
+    13,
+    21,
+    42,
+    99
+  ],
+  "metrics": [
+    {
+      "metric": "RMSE",
+      "mean": 0.0206924368,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "MAE",
+      "mean": 0.0144933067,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "DirAcc",
+      "mean": 0.4861809603999999,
+      "std": 6.206335383118183e-17,
+      "n": 5
+    },
+    {
+      "metric": "Accuracy",
+      "mean": 0.4861809603999999,
+      "std": 6.206335383118183e-17,
+      "n": 5
+    },
+    {
+      "metric": "Precision",
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "Recall",
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "F1",
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "MCC",
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "ROC_AUC",
+      "mean": 0.5,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "RMSE_ci_low",
+      "mean": 0.02018631308,
+      "std": 1.6412797843816968e-05,
+      "n": 5
+    },
+    {
+      "metric": "RMSE_ci_high",
+      "mean": 0.021225837219999998,
+      "std": 9.332087875550466e-06,
+      "n": 5
+    },
+    {
+      "metric": "IC_days",
+      "mean": 0.0,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "LS_ann",
+      "mean": 0.0236517921,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "LS_sharpe",
+      "mean": 0.0949598127,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "LS_t",
+      "mean": 0.1639304185,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "LS_cum",
+      "mean": -0.0215854954,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "LS_max_dd",
+      "mean": -0.3584761567,
+      "std": 0.0,
+      "n": 5
+    },
+    {
+      "metric": "LS_days",
+      "mean": 751.0,
+      "std": 0.0,
+      "n": 5
+    }
+  ]
+}

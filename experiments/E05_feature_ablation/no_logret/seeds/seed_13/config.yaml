@@ -1,0 +1,21 @@
+features:
+- rsi
+- macd
+- sma10_ratio
+- sma20_ratio
+- vol20
+- vol_change
+- volume_z20
+models:
+  bilstm:
+    dropout: 0.2
+    hidden: 64
+    layers: 2
+seed: 13
+training:
+  batch_size: 256
+  grad_clip: 1.0
+  learning_rate: 0.001
+  max_epochs: 25
+  patience: 5
+  weight_decay: 0.0001
