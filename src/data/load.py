@@ -46,3 +46,24 @@ def make_fusion_loader(
         torch.tensor(ydir, dtype=torch.float32),
     )
     return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle)
+
+
+def make_doc_loader(
+    X_price: np.ndarray,
+    X_docs: np.ndarray,
+    mask: np.ndarray,
+    yret: np.ndarray,
+    ydir: np.ndarray,
+    ret_mean: float,
+    ret_std: float,
+    batch_size: int = 256,
+    shuffle: bool = False,
+) -> DataLoader:
+    dataset = TensorDataset(
+        torch.tensor(X_price, dtype=torch.float32),
+        torch.tensor(X_docs, dtype=torch.float32),
+        torch.tensor(mask, dtype=torch.bool),
+        torch.tensor((yret - ret_mean) / ret_std, dtype=torch.float32),
+        torch.tensor(ydir, dtype=torch.float32),
+    )
+    return DataLoader(dataset, batch_size=batch_size, shuffle=shuffle)

@@ -174,6 +174,38 @@ def test_build_fusion_dataset_aligns_and_fills_missing():
         assert loaded["dates_train"].shape == (2,)
 
 
+def test_build_doc_dataset_aligns_tokens():
+    from src.data.fusion import build_doc_dataset
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        price_path = root / "price_windows.npz"
+        arrays = {}
+        for split in ("train", "val", "test"):
+            arrays[f"dates_{split}"] = pd.to_datetime(["2024-01-01", "2024-01-02"]).to_numpy()
+            arrays[f"tickers_{split}"] = np.array(["AAA", "AAA"])
+        np.savez_compressed(price_path, **arrays)
+        doc_paths = {}
+        for split in ("train", "val", "test"):
+            doc_path = root / f"docs_{split}.npz"
+            np.savez_compressed(
+                doc_path,
+                X_docs=np.ones((2, 2, 3), dtype=np.float32),
+                mask=np.array([True, True]),
+                doc_mask=np.array([[True, True], [True, False]]),
+                dates=pd.to_datetime(["2024-01-01", "2024-01-02"]).to_numpy(),
+                tickers=np.array(["AAA", "AAA"]),
+            )
+            doc_paths[split] = doc_path
+        result = build_doc_dataset(price_path, doc_paths, root / "e08.npz")
+        loaded = np.load(root / "e08.npz", allow_pickle=False)
+        assert result["k"] == 2
+        assert result["dim"] == 3
+        assert loaded["X_docs_test"].shape == (2, 2, 3)
+        assert loaded["doc_mask_test"].tolist() == [[True, True], [True, False]]
+        assert loaded["mask_test"].tolist() == [True, True]
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

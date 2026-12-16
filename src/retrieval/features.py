@@ -22,6 +22,7 @@ def build_features(
     index_dir: str | Path | None = None,
     model_dir: str | Path | None = None,
     representation: str = "auto",
+    save_tokens: bool = False,
 ) -> dict:
     if representation == "auto":
         representation = "scores" if method == "bm25" else "embedding"
@@ -29,6 +30,8 @@ def build_features(
         raise ValueError(f"unknown representation: {representation}")
     if method != "bm25" and representation == "scores":
         raise ValueError("score representation is only available for BM25")
+    if save_tokens and representation != "embedding":
+        raise ValueError("token output requires embedding representation")
     root, config, cfg = retrieval_settings()
     paths = retrieval_paths()
     index_dir = Path(index_dir) if index_dir else paths["index_dir"]
@@ -47,6 +50,8 @@ def build_features(
     market_close = config["project"].get("market_close_time", "16:00")
     timezone = config["project"].get("timezone", "America/New_York")
     vectors = []
+    token_vectors = []
+    token_masks = []
     mask = []
     nonempty = 0
     for row in pairs.itertuples(index=False):
@@ -77,26 +82,47 @@ def build_features(
         else:
             vectors.append(np.zeros(dense.embeddings.shape[1], dtype=np.float32))
             mask.append(False)
+        if save_tokens:
+            tokens = np.zeros((k, dense.embeddings.shape[1]), dtype=np.float32)
+            token_mask = np.zeros(k, dtype=bool)
+            for position, item in enumerate(results[:k]):
+                embedding = dense.embedding(item["doc_id"])
+                if embedding is not None:
+                    tokens[position] = embedding
+                    token_mask[position] = True
+            token_vectors.append(tokens)
+            token_masks.append(token_mask)
 
     X = np.stack(vectors).astype(np.float32) if vectors else np.empty((0, 0), dtype=np.float32)
     out_path = (
         Path(out_path)
         if out_path
-        else index_dir / "features" / f"{method}_{representation}_k{k}_{split}.npz"
+        else index_dir / "features" / f"{method}_{'tokens' if save_tokens else representation}_k{k}_{split}.npz"
     )
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(
-        out_path,
-        X_news=X,
-        mask=np.asarray(mask, dtype=bool),
-        dates=pairs["date"].to_numpy(),
-        tickers=np.asarray(pairs["ticker"], dtype=str),
-        method=method,
-        representation=representation,
-        k=k,
-        alpha=alpha,
-        coverage=nonempty / max(len(pairs), 1),
-    )
+    payload = {
+        "X_news": X,
+        "mask": np.asarray(mask, dtype=bool),
+        "dates": pairs["date"].to_numpy(),
+        "tickers": np.asarray(pairs["ticker"], dtype=str),
+        "method": method,
+        "representation": representation,
+        "k": k,
+        "alpha": alpha,
+        "coverage": nonempty / max(len(pairs), 1),
+    }
+    if save_tokens:
+        payload["X_docs"] = (
+            np.stack(token_vectors).astype(np.float32)
+            if token_vectors
+            else np.empty((0, k, 0), dtype=np.float32)
+        )
+        payload["doc_mask"] = (
+            np.stack(token_masks).astype(bool)
+            if token_masks
+            else np.empty((0, k), dtype=bool)
+        )
+    np.savez_compressed(out_path, **payload)
     return {
         "path": str(out_path),
         "samples": int(len(pairs)),
@@ -104,6 +130,7 @@ def build_features(
         "coverage": float(nonempty / max(len(pairs), 1)),
         "dim": int(X.shape[1]) if X.ndim == 2 else 0,
         "representation": representation,
+        "tokens": bool(save_tokens),
     }
 
 
@@ -118,10 +145,11 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--index-dir", default=None)
     parser.add_argument("--model-dir", default=None)
     parser.add_argument("--representation", default="auto", choices=["auto", "scores", "embedding"])
+    parser.add_argument("--save-tokens", action="store_true")
     args = parser.parse_args(argv)
     print(json.dumps(build_features(
         args.method, args.split, args.k, args.alpha, args.out, args.limit,
-        args.index_dir, args.model_dir, args.representation,
+        args.index_dir, args.model_dir, args.representation, args.save_tokens,
     ), indent=2))
 
 
