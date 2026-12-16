@@ -1,0 +1,395 @@
+\chapter{PHƯƠNG PHÁP NGHIÊN CỨU}
+
+\section{Tổng quan phương pháp nghiên cứu}
+
+Nghiên cứu xây dựng mô hình \textbf{RA-DT-LSTM (Retrieval-Augmented Dual-Task LSTM)} nhằm dự báo biến động giá cổ phiếu trong ngắn hạn thông qua việc kết hợp dữ liệu thị trường lịch sử và thông tin từ các bản tin tài chính. Phương pháp nghiên cứu được xây dựng dựa trên ba thành phần chính: mô hình hóa chuỗi thời gian bằng mạng LSTM, khai thác thông tin ngữ nghĩa từ tài liệu tài chính thông qua cơ chế Retrieval-Augmented Generation (RAG), và học đa nhiệm nhằm đồng thời giải quyết bài toán dự báo giá trị lợi suất và phân loại xu hướng thị trường.
+
+Dữ liệu thị trường phản ánh diễn biến định lượng của cổ phiếu thông qua các thuộc tính như giá mở cửa, giá cao nhất, giá thấp nhất, giá đóng cửa và khối lượng giao dịch. Trong khi đó, các bản tin tài chính cung cấp thông tin định tính liên quan đến doanh nghiệp, ngành kinh tế và những sự kiện có khả năng ảnh hưởng đến giá cổ phiếu. Việc kết hợp hai nguồn dữ liệu này cho phép mô hình khai thác đồng thời đặc điểm biến động trong quá khứ và bối cảnh thông tin tại thời điểm dự báo.
+
+Kiến trúc RA-DT-LSTM được tổ chức thành năm giai đoạn chính:
+
+\begin{enumerate}
+  \item Thu thập và tiền xử lý dữ liệu thị trường cùng dữ liệu tin tức tài chính.
+  \item Xây dựng biểu diễn chuỗi thời gian bằng bộ mã hóa LSTM.
+  \item Xây dựng cơ sở tri thức tin tức và thực hiện truy xuất tài liệu theo cơ chế kết hợp BM25 và tìm kiếm ngữ nghĩa.
+  \item Kết hợp biểu diễn thị trường với biểu diễn tin tức thông qua Cross-Attention và Gated Fusion.
+  \item Sử dụng hai nhánh đầu ra để thực hiện dự báo lợi suất và phân loại xu hướng giá cổ phiếu.
+\end{enumerate}
+
+Mục tiêu của kiến trúc là tận dụng khả năng học phụ thuộc theo thời gian của LSTM, khả năng khai thác thông tin ngữ nghĩa của mô hình ngôn ngữ tài chính và khả năng học đồng thời nhiều nhiệm vụ của kiến trúc đa nhiệm.
+
+\section{Thu thập dữ liệu}
+
+\subsection{Nguồn dữ liệu thị trường và tin tức tài chính}
+
+Nghiên cứu sử dụng bộ dữ liệu FNSPID (Financial News and Stock Price Integration Dataset) làm nguồn dữ liệu chính cho quá trình xây dựng hệ thống dự báo. Bộ dữ liệu này cung cấp thông tin về giá cổ phiếu và các bản tin tài chính, tạo điều kiện thuận lợi cho việc nghiên cứu mối quan hệ giữa thông tin thị trường và diễn biến giá cổ phiếu \cite{ref13}.
+
+Dữ liệu thị trường được sử dụng dưới dạng chuỗi thời gian theo ngày giao dịch. Các thuộc tính cơ bản bao gồm:
+
+{\small
+\renewcommand{\arraystretch}{1.25}
+\noindent
+\begin{tabularx}{\textwidth}{llY}
+\toprule
+\textbf{Thuộc tính} & \textbf{Ký hiệu} & \textbf{Ý nghĩa} \\
+\midrule
+Open & $O_t$ & Giá mở cửa tại ngày $t$ \\
+High & $H_t$ & Giá cao nhất tại ngày $t$ \\
+Low & $L_t$ & Giá thấp nhất tại ngày $t$ \\
+Close & $C_t$ & Giá đóng cửa tại ngày $t$ \\
+Volume & $V_t$ & Khối lượng giao dịch tại ngày $t$ \\
+\bottomrule
+\end{tabularx}
+\par}
+
+
+Trong đó, $t$ biểu thị ngày giao dịch. Các thuộc tính giá và khối lượng giao dịch là cơ sở để tính toán những đặc trưng khác và xây dựng đặc trưng đầu vào cho mô hình LSTM. Dữ liệu được liên kết theo mã cổ phiếu và thời gian. Việc đồng bộ giữa các bản ghi thị trường và bản tin tài chính được thực hiện dựa trên thông tin định danh doanh nghiệp, mã cổ phiếu và thời điểm tương ứng. Đối với dữ liệu giá, nghiên cứu sử dụng giá đóng cửa (Close) đã được điều chỉnh cho chia tách để tính lợi suất. Không sử dụng Adjusted Close do cơ sở tính của cột này thay đổi vào ngày 2020-07-06, có thể tạo ra bước nhảy không phản ánh biến động thị trường.
+
+Dữ liệu tin tức tài chính được sử dụng nhằm bổ sung thông tin ngữ nghĩa cho quá trình dự báo. Mỗi bản tin có thể bao gồm tiêu đề, nội dung, thời gian xuất bản, nguồn tin và thông tin liên quan đến doanh nghiệp hoặc mã cổ phiếu. Khác với dữ liệu thị trường có cấu trúc dạng số, dữ liệu tin tức tồn tại dưới dạng văn bản tự nhiên. Do đó, quá trình xử lý cần chuyển đổi nội dung văn bản thành biểu diễn số để mô hình có thể khai thác. Các bản tin được tổ chức thành tài liệu độc lập và liên kết với thực thể doanh nghiệp tương ứng. Thông tin về thời gian xuất bản đóng vai trò quan trọng trong việc xác định tính hợp lệ của tài liệu tại thời điểm dự báo.
+
+\subsection{Liên kết hai nguồn dữ liệu}
+
+Hai nguồn dữ liệu được liên kết thông qua mã cổ phiếu và thời gian. Với mỗi ngày giao dịch $t$, hệ thống xác định chuỗi dữ liệu thị trường lịch sử và tập hợp tin tức có liên quan đến cổ phiếu đang được dự báo.
+
+Quá trình liên kết được biểu diễn như sau:
+
+\[
+D_t = \left(X_t, N_t\right)
+\]
+
+Trong đó:
+
+\begin{itemize}
+  \item $X_t$ là dữ liệu thị trường tại thời điểm $t$.
+  \item $N_t$ là tập hợp bản tin tài chính liên quan đến cổ phiếu tại thời điểm $t$.
+  \item $D_t$ là tập dữ liệu kết hợp được sử dụng trong quá trình xây dựng mẫu huấn luyện.
+\end{itemize}
+
+Việc liên kết dữ liệu được thực hiện theo nguyên tắc thời gian nhằm bảo đảm thông tin được sử dụng trong dự báo thực sự có thể quan sát được tại thời điểm đó.
+
+\section{Tiền xử lý dữ liệu}
+
+\subsection{Kiểm tra và đánh giá chất lượng dữ liệu}
+
+Trước khi xây dựng mô hình, dữ liệu được tiến hành kiểm tra nhằm xác định các vấn đề về chất lượng và tính nhất quán. Quá trình này tập trung vào các khía cạnh:
+
+\begin{itemize}
+  \item Giá trị bị thiếu trong các thuộc tính dữ liệu.
+  \item Bản ghi trùng lặp.
+  \item Giá trị không hợp lệ hoặc bất thường.
+  \item Sự không đồng nhất về định dạng ngày tháng.
+  \item Sự thiếu liên tục trong chuỗi thời gian giao dịch.
+  \item Sự không nhất quán giữa mã cổ phiếu và thông tin doanh nghiệp.
+  \item Sự thiếu hoặc sai lệch thông tin thời gian của các bản tin tài chính.
+\end{itemize}
+
+Đối với dữ liệu tài chính, giá trị bị thiếu không đồng nghĩa với việc dữ liệu bị lỗi trong mọi trường hợp. Chẳng hạn, một ngày không có giao dịch có thể xuất phát từ ngày nghỉ lễ hoặc lịch giao dịch của sở giao dịch. Ngược lại, sự thiếu hụt dữ liệu trong một ngày giao dịch hợp lệ có thể làm gián đoạn chuỗi thời gian và ảnh hưởng đến quá trình xây dựng mẫu đầu vào.
+
+Do đó, việc xử lý dữ liệu thiếu được thực hiện dựa trên bản chất của từng thuộc tính và nguyên nhân phát sinh giá trị thiếu, thay vì áp dụng một phương pháp thay thế thống nhất cho toàn bộ dữ liệu. Đối với những khoảng trống dữ liệu kéo dài, mức độ thiếu hụt được đánh giá trên cả số lượng bản ghi và độ dài khoảng thời gian bị gián đoạn. Việc xử lý được xem xét theo từng mã cổ phiếu để hạn chế làm sai lệch đặc điểm biến động riêng của từng chuỗi thời gian. Các bản ghi không đáp ứng điều kiện dữ liệu đầu vào hợp lệ được loại khỏi quá trình huấn luyện. Giá trị mục tiêu không được nội suy hoặc thay thế bằng các giá trị ước lượng, nhằm tránh tạo ra nhãn dự báo không có cơ sở từ dữ liệu quan sát thực tế.
+
+\subsection{Xây dựng đặc trưng}
+
+Từ dữ liệu giá và khối lượng giao dịch, nghiên cứu xây dựng các đặc trưng nhằm biểu diễn những khía cạnh khác nhau của diễn biến thị trường. Các đặc trưng được sử dụng gồm:
+
+{\small
+\renewcommand{\arraystretch}{1.25}
+\noindent
+\begin{tabularx}{\textwidth}{llY}
+\toprule
+\textbf{Đặc trưng} & \textbf{Công thức} & \textbf{Ý nghĩa} \\
+\midrule
+Daily Log Return & $\ln(C_t/C_{t-1})$ & Lợi suất logarit hằng ngày \\
+RSI14 & Chỉ số RSI với chu kỳ 14 phiên & Đo lường động lượng giá \\
+Normalized MACD & MACD được chuẩn hóa & Phản ánh xu hướng và động lượng \\
+Price-to-SMA10 & $C_t/SMA_{10,t}-1$ & Vị trí giá so với trung bình 10 phiên \\
+Price-to-SMA20 & $C_t/SMA_{20,t}-1$ & Vị trí giá so với trung bình 20 phiên \\
+Volatility20 & Độ lệch chuẩn lợi suất trong 20 phiên & Đo lường mức độ biến động \\
+Log Volume Change & $\ln(V_t/V_{t-1})$ & Biến động tương đối của khối lượng \\
+Volume Z-score20 & Z-score khối lượng trong 20 phiên & Mức độ bất thường của khối lượng giao dịch \\
+\bottomrule
+\end{tabularx}
+\par}
+
+
+\textbf{Lợi suất logarit hằng ngày} được xác định theo công thức:
+
+\[
+r_t = \ln\left(\frac{C_t}{C_{t-1}}\right)
+\]
+
+Trong đó $C_t$ và $C_{t-1}$ lần lượt là giá đóng cửa tại ngày $t$ và ngày giao dịch liền trước. \textbf{Đường trung bình động đơn giản (SMA)} với chu kỳ $k$ được tính như sau:
+
+\[
+SMA_{k,t} = \frac{1}{k}\sum_{i=0}^{k-1} C_{t-i}
+\]
+
+Các đặc trưng Price-to-SMA được tính bằng tỷ lệ giữa giá đóng cửa và đường trung bình động tương ứng:
+
+\[
+P\text{-}SMA_{k,t} = \frac{C_t}{SMA_{k,t}} - 1
+\]
+
+Giá trị lớn hơn 0 thể hiện giá đóng cửa cao hơn mức trung bình trong chu kỳ tương ứng; ngược lại, giá trị nhỏ hơn 0 thể hiện giá đóng cửa thấp hơn mức trung bình. \textbf{Chỉ số RSI} được tính từ mức tăng và mức giảm giá trong một khoảng thời gian xác định:
+
+\[
+RSI_t = 100 - \frac{100}{1+RS_t}
+\]
+
+Trong đó:
+
+\[
+RS_t = \frac{AverageGain_t}{AverageLoss_t}
+\]
+
+Nghiên cứu sử dụng chu kỳ 14 phiên để xây dựng đặc trưng RSI14. \textbf{Chỉ báo MACD} được xác định thông qua chênh lệch giữa hai đường trung bình động hàm mũ:
+
+\[
+MACD_t = \frac{EMA_{12,t}-EMA_{26,t}}{C_t}
+\]
+
+Giá trị MACD được chuẩn hóa nhằm giảm sự khác biệt về thang đo giữa các cổ phiếu và các giai đoạn giá khác nhau. \textbf{Độ biến động trong 20 phiên} được xác định thông qua độ lệch chuẩn của lợi suất:
+
+\[
+Volatility_{20,t} =
+\sqrt{\frac{1}{20}\sum_{i=0}^{19}
+(r_{t-i}-\bar r_t)^2}
+\]
+
+Trong đó $\bar r_t$ là lợi suất trung bình trong cửa sổ 20 phiên tương ứng. \textbf{Thay đổi logarit khối lượng giao dịch} được tính bằng:
+
+\[
+VolumeChange_t =
+\ln\left(\frac{V_t}{V_{t-1}}\right)
+\]
+
+Đối với Volume Z-score20:
+
+\[
+VolumeZ_{20,t} =
+\frac{V_t-\mu_{V,t}}{\sigma_{V,t}}
+\]
+
+Trong đó $\mu_{V,t}$ và $\sigma_{V,t}$ lần lượt là giá trị trung bình và độ lệch chuẩn của khối lượng giao dịch trong cửa sổ 20 phiên. Toàn bộ các đặc trưng được tính toán dựa trên dữ liệu tại thời điểm hiện tại và các thời điểm trong quá khứ. Không sử dụng dữ liệu thuộc các phiên giao dịch tương lai trong quá trình tính toán đặc trưng.
+
+\subsection{Chuẩn hóa dữ liệu}
+
+Các đặc trưng có miền giá trị và đơn vị đo khác nhau. Do đó, dữ liệu được chuẩn hóa trước khi đưa vào mô hình LSTM nhằm hạn chế ảnh hưởng của sự chênh lệch thang đo. Nghiên cứu sử dụng chuẩn hóa z-score, giá trị sau chuẩn hóa được tính như sau:
+
+\[
+x' = \frac{x-\mu}{\sigma}
+\]
+
+Trong đó $\mu$ và $\sigma$ là trung bình và độ lệch chuẩn của đặc trưng trên tập dữ liệu huấn luyện. Các tham số chuẩn hóa được xác định từ tập huấn luyện và sử dụng thống nhất cho tập validation và test. Việc không tính toán lại các tham số chuẩn hóa trên toàn bộ dữ liệu giúp hạn chế rò rỉ thông tin từ các giai đoạn tương lai vào quá trình huấn luyện.
+
+\subsection{Xây dựng chuỗi đầu vào}
+
+Dữ liệu thị trường sau khi xử lý được tổ chức thành các cửa sổ thời gian có độ dài cố định để phục vụ quá trình huấn luyện LSTM.
+
+Giả sử:
+
+\begin{itemize}
+  \item $T$ là thời điểm dự báo.
+  \item $L$ là độ dài chuỗi đầu vào.
+  \item $F$ là số lượng đặc trưng thị trường.
+\end{itemize}
+
+Đầu vào của mô hình được biểu diễn dưới dạng ma trận:
+
+\[
+X_T =
+\begin{bmatrix}
+x_{T-L+1} \\
+x_{T-L+2} \\
+\vdots \\
+x_T
+\end{bmatrix}
+\in \mathbb{R}^{L\times F}
+\]
+
+Trong đó mỗi hàng biểu diễn vector đặc trưng của một ngày giao dịch. Mục tiêu dự báo là lợi suất của ngày giao dịch tiếp theo:
+
+\[
+y_T^{reg} = \ln\left(\frac{C_{T+1}}{C_T}\right)
+\]
+
+Nhãn phân loại xu hướng được xác định như sau:
+
+\[
+y_T^{cls} =
+\begin{cases}
+1, & \text{nếu } y_T^{reg}>0 \\
+0, & \text{nếu } y_T^{reg}\leq 0
+\end{cases}
+\]
+
+Như vậy, mỗi mẫu dữ liệu bao gồm chuỗi đặc trưng thị trường trong $L$ phiên gần nhất, thông tin tin tức tương ứng và hai nhãn mục tiêu cho nhiệm vụ hồi quy và phân loại.
+
+\section{Kiến trúc mô hình RA-DT-LSTM}
+
+\subsection{Tổng quan kiến trúc}
+
+Kiến trúc RA-DT-LSTM kết hợp hai nhánh thông tin đầu vào: dữ liệu thị trường lịch sử và dữ liệu tin tức tài chính được truy xuất từ cơ sở tri thức. Nhánh thị trường sử dụng LSTM để mã hóa chuỗi đặc trưng thành biểu diễn trạng thái thị trường. Nhánh tin tức sử dụng FinBERT và hệ thống truy xuất kết hợp để tạo ra tập biểu diễn ngữ nghĩa từ những tài liệu liên quan. Hai loại biểu diễn được đưa vào tầng Cross-Attention để xác định mức độ liên quan giữa trạng thái thị trường và thông tin tin tức. Sau đó, Gated Fusion được sử dụng để kết hợp hai nguồn thông tin trước khi chuyển đến các tầng dự báo đa nhiệm.
+
+\subsection{Bộ mã hóa dữ liệu thị trường bằng LSTM}
+
+Dữ liệu thị trường được đưa vào mô hình dưới dạng chuỗi thời gian:
+
+\[
+X_T \in \mathbb{R}^{L\times F}
+\]
+
+Trong đó $L$ là độ dài chuỗi đầu vào và $F$ là số lượng đặc trưng. LSTM được sử dụng để học các mối quan hệ phụ thuộc theo thời gian trong chuỗi dữ liệu. Tại mỗi bước thời gian $t$, trạng thái của LSTM được cập nhật thông qua các cổng điều khiển.
+
+\textbf{A. Forget Gate -- Cổng quên}
+
+\[
+f_t = \sigma(W_f[h_{t-1},x_t]+b_f)
+\]
+
+\textbf{B. Input Gate -- Cổng đầu vào}
+
+\[
+i_t = \sigma(W_i[h_{t-1},x_t]+b_i)
+\]
+
+\textbf{C. Candidate Cell State -- Trạng thái ứng viên}
+
+\[
+\widetilde{C}_t = \tanh(W_C[h_{t-1},x_t]+b_C)
+\]
+
+\textbf{D. Cell State -- Trạng thái bộ nhớ}
+
+\[
+C_t = f_t\odot C_{t-1}
++i_t\odot\widetilde{C}_t
+\]
+
+\textbf{E. Output Gate -- Cổng đầu ra}
+
+\[
+o_t = \sigma(W_o[h_{t-1},x_t]+b_o)
+\]
+
+\textbf{F. Hidden State -- Trạng thái ẩn}
+
+\[
+h_t = o_t\odot\tanh(C_t)
+\]
+
+Trong đó:
+
+\begin{itemize}
+  \item $x_t$ là vector đặc trưng tại bước thời gian $t$.
+  \item $h_t$ là trạng thái ẩn.
+  \item $C_t$ là trạng thái bộ nhớ.
+  \item $\sigma$ là hàm sigmoid.
+  \item $\odot$ biểu thị phép nhân từng phần tử.
+  \item $W$ và $b$ là các tham số có thể học của mô hình.
+\end{itemize}
+
+Sau khi xử lý toàn bộ chuỗi đầu vào, trạng thái ẩn cuối cùng được sử dụng làm biểu diễn thị trường:
+
+\[
+H_T^{market} = h_T
+\]
+
+Biểu diễn này chứa thông tin về các đặc điểm biến động giá và khối lượng giao dịch trong cửa sổ thời gian đầu vào.
+
+\section{Các chỉ số đánh giá}
+
+\subsection{Đánh giá nhiệm vụ hồi quy}
+
+Nhiệm vụ hồi quy được đánh giá bằng ba chỉ số chính: MAE, MSE và RMSE.
+
+\textbf{Mean Absolute Error (MAE):}
+
+\[
+MAE =
+\frac{1}{N}\sum_{i=1}^{N}
+|y_i-\widehat{y}_i|
+\]
+
+MAE đo lường sai số tuyệt đối trung bình giữa giá trị thực tế và giá trị dự báo. Giá trị MAE càng nhỏ thể hiện độ chính xác dự báo càng cao theo tiêu chí này.
+
+\textbf{Mean Squared Error (MSE):}
+
+\[
+MSE =
+\frac{1}{N}\sum_{i=1}^{N}
+(y_i-\widehat{y}_i)^2
+\]
+
+MSE tính toán trung bình bình phương sai số và làm tăng mức phạt đối với những dự báo có sai số lớn.
+
+\textbf{Root Mean Squared Error (RMSE):}
+
+\[
+RMSE =
+\sqrt{
+\frac{1}{N}\sum_{i=1}^{N}
+(y_i-\widehat{y}_i)^2
+}
+\]
+
+RMSE có cùng đơn vị với biến mục tiêu và được sử dụng để đánh giá mức độ sai lệch của giá trị dự báo.
+
+\subsection{Đánh giá nhiệm vụ phân loại}
+
+Nhiệm vụ phân loại được đánh giá bằng Accuracy, Precision, Recall, F1-score và ROC-AUC.
+
+\textbf{Accuracy:}
+
+\[
+Accuracy =
+\frac{TP+TN}{TP+TN+FP+FN}
+\]
+
+\textbf{Precision:}
+
+\[
+Precision =
+\frac{TP}{TP+FP}
+\]
+
+\textbf{Recall:}
+
+\[
+Recall =
+\frac{TP}{TP+FN}
+\]
+
+\textbf{F1-score:}
+
+\[
+F1 =
+2\cdot
+\frac{Precision\cdot Recall}
+{Precision+Recall}
+\]
+
+Trong đó:
+
+\begin{itemize}
+  \item $TP$: Số trường hợp dự báo tăng và thực tế tăng.
+  \item $TN$: Số trường hợp dự báo giảm hoặc không tăng và thực tế giảm hoặc không tăng.
+  \item $FP$: Số trường hợp dự báo tăng nhưng thực tế không tăng.
+  \item $FN$: Số trường hợp dự báo không tăng nhưng thực tế tăng.
+\end{itemize}
+
+ROC-AUC được sử dụng để đánh giá khả năng phân biệt giữa hai lớp của mô hình trên nhiều ngưỡng phân loại khác nhau. Giá trị ROC-AUC càng cao thể hiện khả năng phân biệt hai lớp càng tốt. Ngoài ra, Matthews Correlation Coefficient (MCC) được sử dụng như một chỉ số bổ sung nhằm đánh giá chất lượng phân loại trong trường hợp tỷ lệ giữa hai lớp không cân bằng:
+
+\[
+MCC =
+\frac{TP\cdot TN-FP\cdot FN}
+{\sqrt{
+(TP+FP)(TP+FN)(TN+FP)(TN+FN)
+}}
+\]
+
+MCC có giá trị trong khoảng từ $-1$ đến $1$. Giá trị gần $1$ thể hiện khả năng phân loại tốt, giá trị gần $0$ thể hiện mức tương quan thấp và giá trị gần $-1$ thể hiện dự báo ngược với nhãn thực tế.
+
+\subsection{Đánh giá hiệu quả tổng thể}
+
+Hiệu quả của mô hình được đánh giá trên cả hai nhiệm vụ hồi quy và phân loại. Việc đánh giá kết hợp cho phép phân biệt giữa khả năng dự báo độ lớn biến động và khả năng xác định chính xác chiều hướng biến động của cổ phiếu. Đối với bài toán dự báo tài chính, một mô hình có sai số hồi quy thấp không nhất thiết có khả năng phân loại xu hướng tốt. Tương tự, một mô hình có độ chính xác phân loại cao không đồng nghĩa với việc dự báo chính xác độ lớn lợi suất. Do đó, kết quả thực nghiệm được trình bày riêng theo từng nhóm chỉ số, đồng thời sử dụng các kết quả ablation để phân tích đóng góp của từng thành phần kiến trúc.
+

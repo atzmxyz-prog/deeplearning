@@ -1,6 +1,6 @@
 ---
 created_at: 2026-11-21T20:31:32+07:00
-modified_at: 2026-12-11T03:17:47+07:00
+modified_at: 2026-12-14T21:17:55+07:00
 ---
 # CHƯƠNG 1. GIỚI THIỆU
 
@@ -783,7 +783,7 @@ Thành phần Retriever xác định thông tin bên ngoài có liên quan, tron
 
 #temp
 
-![1796457041001](image/Untitled36/1796457041001.png)
+![1796457041001](latex/image/Untitled36/1796457041001.png)
 
 Ưu điểm chính của RAG là mô hình có thể tiếp cận tri thức bên ngoài mà không cần mã hóa toàn bộ thông tin được truy xuất trực tiếp vào tham số của mô hình.
 
