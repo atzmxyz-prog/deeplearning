@@ -133,3 +133,15 @@ sẽ được upload lên github.
 | `research/report` | Báo cáo, slide và hình ảnh |
 
 Luồng thực nghiệm: thu thập dữ liệu → tiền xử lý tin tức → xây dựng đặc trưng → baseline → LSTM/FinBERT → fusion → báo cáo.
+
+## Streamlit demo
+
+Demo chạy inference thật từ `checkpoint.pt` (không chỉ đọc lại `predictions.csv`), gồm 2 chế độ:
+
+- **Local dataset (fresh inference)**: chọn model, seed, mã và ngày trong test split 2021-2023; app dựng cửa sổ đặc trưng từ giá local, chạy forward pass từ checkpoint và đối chiếu với dự đoán đã lưu.
+- **Live via Alpha Vantage**: nhập API key Alpha Vantage để lấy bar daily mới nhất và dự báo ngày tới cho các model neural (E04–E08). Free key có 100 bar gần nhất và 25 request/ngày, đủ cho model window=60. Với model tin tức (E07/E08), app lấy headline mới từ Yahoo Finance RSS, encode bằng FinBERT (`models/finbert`) và retrieval theo đúng method của model (có tùy chọn chỉ dùng tin Yahoo hoặc gộp với index FNSPID lịch sử). Có thể chọn ngày dự báo / news cutoff trong sidebar; danh sách ngày gồm cả ngày của tin Yahoo để chọn được ngày có tin trước cutoff 16:00 ET.
+
+```bash
+.venv/bin/pip install streamlit
+.venv/bin/streamlit run app.py
+```
