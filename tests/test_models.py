@@ -67,6 +67,25 @@ def test_ra_dt_lstm_forward_with_masked_docs():
     assert torch.isfinite(logit).all()
 
 
+def test_ra_dt_lstm_fusion_ablations():
+    price = torch.randn(3, 60, 8)
+    docs = torch.randn(3, 5, 16)
+    mask = torch.tensor([[True, True, False, False, False], [True, False, False, False, False], [False, False, False, False, False]])
+    for fusion in ("no_cross_attention", "no_gated_fusion"):
+        model = RADTLSTM(8, news_dim=16, hidden=8, layers=1, cross_heads=4, fusion=fusion).eval()
+        yret, logit = model(price, docs, mask)
+        assert yret.shape == (3,)
+        assert logit.shape == (3,)
+        assert torch.isfinite(yret).all()
+        assert torch.isfinite(logit).all()
+    try:
+        RADTLSTM(8, news_dim=16, hidden=8, layers=1, fusion="unknown")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("unknown fusion did not fail")
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

@@ -77,6 +77,21 @@ def block_bootstrap_ci(
     )
 
 
+def holm_adjust(p_values) -> np.ndarray:
+    p = np.asarray(p_values, dtype=float)
+    adjusted = np.full(p.shape, np.nan)
+    valid = np.isfinite(p)
+    if not valid.any():
+        return adjusted
+    values = p[valid]
+    order = np.argsort(values)
+    scaled = np.maximum.accumulate(values[order] * (len(values) - np.arange(len(values))))
+    result = np.empty_like(values)
+    result[order] = np.minimum(scaled, 1.0)
+    adjusted[valid] = result
+    return adjusted
+
+
 def block_bootstrap_rmse_ci(
     errors, block: int = 5, n_boot: int = 2000, seed: int = 42, alpha: float = 0.05
 ) -> tuple[float, float, float]:

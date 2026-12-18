@@ -6,13 +6,13 @@ import pandas as pd
 from src.evaluation.stats import t_stat
 
 
-def long_short(score, future_ret, dates, q: float = 0.3) -> dict:
+def long_short(score, future_ret, dates, q: float = 0.3, min_tickers: int = 6) -> dict:
     df = pd.DataFrame(
         {"score": np.asarray(score), "ret": np.asarray(future_ret), "date": pd.to_datetime(dates)}
     )
     daily = []
     for _, group in df.groupby("date"):
-        if len(group) < 6:
+        if len(group) < min_tickers:
             continue
         k = max(1, int(len(group) * q))
         ordered = group.sort_values("score")

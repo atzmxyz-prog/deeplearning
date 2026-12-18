@@ -57,11 +57,12 @@ def fit(
     max_epochs: int = 25,
     patience: int = 5,
     lam: float = 1.0,
+    task: str = "dual",
     grad_clip: float = 1.0,
     log_dir: str | Path | None = None,
 ) -> tuple[nn.Module, dict[str, list[float]], float]:
     optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
-    criterion = DualTaskLoss(lam=lam)
+    criterion = DualTaskLoss(lam=lam, task=task)
     logger = RunLogger(log_dir)
     history: dict[str, list[float]] = {"train": [], "val": []}
     best_val = float("inf")

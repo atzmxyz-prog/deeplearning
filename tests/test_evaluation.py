@@ -11,7 +11,12 @@ import pandas as pd
 from src.evaluation import retrieval
 from src.evaluation.evaluate import evaluate_frame
 from src.evaluation.metrics import classification_metrics, regression_metrics
-from src.evaluation.stats import block_bootstrap_rmse_ci, daily_ic, diebold_mariano
+from src.evaluation.stats import (
+    block_bootstrap_rmse_ci,
+    daily_ic,
+    diebold_mariano,
+    holm_adjust,
+)
 from src.evaluation.trading import long_short
 
 
@@ -44,6 +49,12 @@ def test_stats():
     assert np.isfinite(stat) and 0 <= p_value <= 1
 
 
+def test_holm_adjust():
+    adjusted = holm_adjust(np.array([0.01, 0.04, 0.03]))
+    assert np.allclose(adjusted, [0.03, 0.06, 0.06])
+    assert np.allclose(holm_adjust(np.array([0.2, 0.04, np.nan])), [0.2, 0.08, np.nan], equal_nan=True)
+
+
 def test_trading():
     dates = np.repeat(pd.date_range("2024-01-01", periods=3), 10)
     scores = np.tile(np.arange(10), 3)
@@ -51,6 +62,8 @@ def test_trading():
     result = long_short(scores, rets, dates)
     assert result["days"] == 3
     assert result["ann_ret"] > 0
+    small = long_short(scores[:6], rets[:6], dates[:6], min_tickers=2)
+    assert small["days"] == 3
 
 
 def test_retrieval():

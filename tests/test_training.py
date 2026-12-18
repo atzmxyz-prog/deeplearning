@@ -36,6 +36,19 @@ def test_dual_task_loss():
     assert torch.isfinite(value)
 
 
+def test_single_task_losses():
+    pred = torch.tensor([0.1, -0.2, 0.0, 0.3])
+    logit = torch.tensor([0.2, -0.3, 0.1, -0.1])
+    target_ret = torch.tensor([0.0, -0.1, 0.1, 0.2])
+    target_dir = torch.tensor([1.0, 0.0, 1.0, 1.0])
+    reg = DualTaskLoss(task="regression_only")(pred, logit, target_ret, target_dir)
+    expected = torch.nn.HuberLoss()(pred, target_ret)
+    assert torch.allclose(reg, expected)
+    clf = DualTaskLoss(lam=0.5, task="classification_only")(pred, logit, target_ret, target_dir)
+    expected_clf = 0.5 * torch.nn.BCEWithLogitsLoss()(logit, target_dir)
+    assert torch.allclose(clf, expected_clf)
+
+
 def test_fit():
     set_seed(0)
     n, t, f = 32, 10, 3
@@ -126,6 +139,12 @@ def test_fit_doc_loader():
     assert pred_ret.shape == (n,)
     assert prob_up.shape == (n,)
     assert len(history["train"]) == 1
+    for task in ("regression_only", "classification_only"):
+        model = RADTLSTM(f, d, hidden=8, layers=1, cross_heads=4)
+        model, history, best_val = fit(
+            model, loader, loader, max_epochs=1, patience=1, task=task
+        )
+        assert len(history["train"]) == 1
 
 
 if __name__ == "__main__":
