@@ -1,0 +1,19 @@
+dataset_version: features_30
+experiment_id: E08_ra_dt_lstm
+model:
+  fusion: cross_attn_gated
+  k: 5
+  news_dim: 768
+  price:
+    cross_heads: 8
+    dropout: 0.2
+    hidden: 96
+    layers: 1
+name: Hybrid retrieval + cross-attention + gated fusion + dual task
+seeds:
+- 13
+- 42
+- 7
+- 21
+- 99
+variant: dense

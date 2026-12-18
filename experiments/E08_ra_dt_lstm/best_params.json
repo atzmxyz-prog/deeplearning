@@ -1,0 +1,17 @@
+{
+  "objective": "validation_rmse",
+  "best_value": 0.02822270616889,
+  "best_params": {
+    "hidden": 96,
+    "layers": 1,
+    "dropout": 0.2,
+    "cross_heads": 8,
+    "batch_size": 128,
+    "learning_rate": 0.0011362932220916463,
+    "weight_decay": 0.005716714886347591,
+    "loss_weight": 1.0
+  },
+  "val_mcc": 0.0004677719509819464,
+  "val_accuracy": 0.5269179894179894,
+  "n_trials": 30
+}
