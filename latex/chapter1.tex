@@ -6,11 +6,11 @@
 
 Thị trường chứng khoán là một thành phần quan trọng của hệ thống tài chính, đóng vai trò kết nối các chủ thể có nhu cầu huy động vốn với những nhà đầu tư có nguồn vốn nhàn rỗi. Thông qua hoạt động giao dịch, thị trường phản ánh kỳ vọng của nhà đầu tư đối với triển vọng kinh doanh, tình hình kinh tế và các sự kiện có khả năng ảnh hưởng đến giá trị doanh nghiệp.
 
-Trong bối cảnh thị trường tài chính hiện đại, dữ liệu giao dịch được tạo ra liên tục với khối lượng lớn và chứa nhiều loại thông tin khác nhau, bao gồm giá mở cửa (Open), giá cao nhất (High), giá thấp nhất (Low), giá đóng cửa (Close) và khối lượng giao dịch (Volume). Những dữ liệu này hình thành các chuỗi thời gian tài chính (Financial Time Series), có thể được khai thác để phân tích xu hướng và xây dựng các mô hình dự báo.
+Trong bối cảnh thị trường tài chính hiện đại, dữ liệu giao dịch được tạo ra liên tục với khối lượng lớn và chứa nhiều loại thông tin khác nhau, bao gồm giá mở cửa (Open), giá cao nhất (High), giá thấp nhất (Low), giá đóng cửa (Close) và khối lượng giao dịch (Volume). Những dữ liệu này hình thành các chuỗi thời gian tài chính có thể được khai thác để phân tích xu hướng và xây dựng các mô hình dự báo.
 
 Dự báo giá cổ phiếu là bài toán ước lượng giá trị hoặc mức biến động của một tài sản tài chính tại một thời điểm trong tương lai dựa trên những thông tin có sẵn ở thời điểm hiện tại. Kết quả dự báo có thể hỗ trợ nhà đầu tư trong việc đánh giá rủi ro, xây dựng chiến lược giao dịch và phân bổ danh mục đầu tư.
 
-Tuy nhiên, dự báo thị trường chứng khoán là một bài toán phức tạp do đặc điểm phi tuyến (Non-linearity), tính biến động cao (Volatility), sự thay đổi theo thời gian của các mối quan hệ thống kê (Non-stationarity) và mức độ nhạy cảm của thị trường trước những thông tin mới.
+Tuy nhiên, dự báo thị trường chứng khoán là một bài toán phức tạp do đặc điểm phi tuyến , tính biến động cao , sự thay đổi theo thời gian của các mối quan hệ thống kê và mức độ nhạy cảm của thị trường trước những thông tin mới.
 
 Đặc biệt, giá cổ phiếu không chỉ chịu ảnh hưởng từ lịch sử giao dịch mà còn phản ánh kỳ vọng của nhà đầu tư đối với các sự kiện kinh tế, chính sách tiền tệ, kết quả kinh doanh và thông tin liên quan đến doanh nghiệp.
 
@@ -34,7 +34,7 @@ Tuy nhiên, các mô hình LSTM truyền thống chủ yếu khai thác những 
 
 \subsection{Vai trò của thông tin tài chính trong dự báo chứng khoán}
 
-Ngoài dữ liệu giao dịch, thị trường chứng khoán còn chịu ảnh hưởng từ các nguồn thông tin phi cấu trúc (Unstructured Data), đặc biệt là tin tức tài chính. Trong phạm vi nghiên cứu này, tin tức tài chính là nguồn thông tin bên ngoài chính được khai thác.
+Ngoài dữ liệu giao dịch, thị trường chứng khoán còn chịu ảnh hưởng từ các nguồn thông tin phi cấu trúc, đặc biệt là tin tức tài chính. Trong phạm vi nghiên cứu này, tin tức tài chính là nguồn thông tin bên ngoài chính được khai thác.
 
 \textbf{Tin tức tài chính (Financial News)}
 
@@ -49,11 +49,11 @@ Tin tức tài chính phản ánh những sự kiện có khả năng ảnh hư�
   \item Thông tin liên quan đến ngành và đối thủ cạnh tranh.
 \end{itemize}
 
-Tetlock \cite{ref3} đã nghiên cứu mối quan hệ giữa nội dung truyền thông tài chính và hoạt động thị trường chứng khoán, qua đó cho thấy thông tin và sắc thái ngôn ngữ trong tin tức có thể mang giá trị thông tin đối với diễn biến thị trường. Tin tức tài chính không chỉ cung cấp thông tin về sự kiện mà còn thể hiện sắc thái cảm xúc hoặc quan điểm của nguồn thông tin. Vì vậy, các kỹ thuật xử lý ngôn ngữ tự nhiên (Natural Language Processing -- NLP) có thể được sử dụng để trích xuất đặc trưng ngữ nghĩa và cảm xúc từ các văn bản này.
+Tetlock \cite{ref3} đã nghiên cứu mối quan hệ giữa nội dung truyền thông tài chính và hoạt động thị trường chứng khoán, qua đó cho thấy thông tin và sắc thái ngôn ngữ trong tin tức có thể mang giá trị thông tin đối với diễn biến thị trường. Tin tức tài chính không chỉ cung cấp thông tin về sự kiện mà còn thể hiện sắc thái cảm xúc hoặc quan điểm của nguồn thông tin. Vì vậy, các kỹ thuật xử lý ngôn ngữ tự nhiên (NLP) có thể được sử dụng để trích xuất đặc trưng ngữ nghĩa và cảm xúc từ các văn bản này.
 
 \subsection{Tiềm năng của Retrieval-Augmented Generation trong phân tích tài chính}
 
-Retrieval-Augmented Generation (RAG) là một phương pháp kết hợp giữa hệ thống truy xuất thông tin (Information Retrieval) và mô hình sinh ngôn ngữ (Language Generation). Phương pháp RAG được Lewis và cộng sự \cite{ref7} giới thiệu nhằm kết hợp kiến thức được lưu trữ trong một nguồn dữ liệu bên ngoài với khả năng xử lý ngôn ngữ của mô hình ngôn ngữ.
+Retrieval-Augmented Generation (RAG) là một phương pháp kết hợp giữa hệ thống truy xuất thông tin và mô hình sinh ngôn ngữ. Phương pháp RAG được Lewis và cộng sự \cite{ref7} giới thiệu nhằm kết hợp kiến thức được lưu trữ trong một nguồn dữ liệu bên ngoài với khả năng xử lý ngôn ngữ của mô hình ngôn ngữ.
 
 Một hệ thống RAG cơ bản gồm hai thành phần chính:
 
@@ -71,7 +71,7 @@ Tuy nhiên, cần phân biệt hai cách ứng dụng RAG:
   \item \textbf{Representation-based RAG:} Sử dụng tài liệu truy xuất được để tạo biểu diễn đặc trưng, sau đó kết hợp với mô hình dự báo.
 \end{itemize}
 
-Nghiên cứu này định hướng theo cách tiếp cận thứ hai. Thông tin được truy xuất không nhất thiết phải được chuyển thành một câu trả lời bằng ngôn ngữ tự nhiên. Thay vào đó, các tài liệu tài chính được mã hóa thành vector biểu diễn để tích hợp vào kiến trúc LSTM. Cách tiếp cận này nhằm khai thác giá trị ngữ cảnh của RAG mà vẫn duy trì một mô hình dự báo định lượng có thể đánh giá bằng các chỉ số hồi quy và phân loại.
+Nghiên cứu này định hướng theo cách tiếp cận thứ hai. Thông tin được truy xuất không nhất thiết phải được chuyển thành một câu trả lời bằng ngôn ngữ tự nhiên. Thay vào đó, các tài liệu tài chính được mã hóa thành vector biểu diễn để tích hợp vào nhánh mã hóa dữ liệu thị trường của mô hình dự báo. Cách tiếp cận này nhằm khai thác giá trị ngữ cảnh của RAG mà vẫn duy trì một mô hình dự báo định lượng có thể đánh giá bằng các chỉ số hồi quy và phân loại.
 
 \subsection{Định hướng kết hợp LSTM và RAG}
 
@@ -80,10 +80,10 @@ Từ những phân tích trên, có thể nhận thấy dữ liệu thị trư�
 Trên cơ sở đó, nghiên cứu đề xuất mô hình \textbf{Retrieval-Augmented Dual-Task LSTM (RA-DT-LSTM)}. Mô hình dự kiến gồm các thành phần:
 
 \begin{enumerate}
-  \item Numerical Market Encoder sử dụng BiLSTM để học biểu diễn từ dữ liệu giao dịch lịch sử.
+  \item Numerical Market Encoder sử dụng Attention-BiLSTM để học biểu diễn từ dữ liệu giao dịch lịch sử.
   \item Financial Retrieval Module để truy xuất tin tức tài chính từ nguồn dữ liệu bên ngoài.
   \item Financial Text Encoder sử dụng FinBERT \cite{ref8} để mã hóa thông tin văn bản.
-  \item Cross-Attention \cite{ref10} and Gated Fusion để tích hợp biểu diễn số và văn bản.
+  \item Cross-Attention \cite{ref10} và Gated Fusion để tích hợp biểu diễn số và văn bản.
   \item Dual-Task Prediction Head để thực hiện đồng thời dự báo lợi suất và xu hướng biến động giá.
 \end{enumerate}
 
@@ -119,14 +119,14 @@ Vì vậy, nghiên cứu cần một cơ chế truy xuất có khả năng lựa
 Một vấn đề quan trọng khác là sự khác biệt về bản chất giữa dữ liệu thị trường và dữ liệu văn bản. Dữ liệu thị trường được biểu diễn dưới dạng các vector số có cấu trúc thời gian:
 
 \[
-X_t \in \mathbb{R}^{L\times d}
+X_t \in \mathbb{R}^{L\times F}
 \]
 
 Trong đó:
 
 \begin{itemize}
   \item $L$: Độ dài chuỗi thời gian đầu vào.
-  \item $d$: Số lượng đặc trưng số.
+  \item $F$: Số lượng đặc trưng thị trường.
   \item $X_t$: Ma trận đặc trưng thị trường tại thời điểm dự báo $t$.
 \end{itemize}
 
@@ -150,7 +150,7 @@ Hai loại dữ liệu này có không gian biểu diễn khác nhau. Vì vậy,
 Từ ba vấn đề trên, nghiên cứu đề xuất xây dựng một mô hình dự báo chứng khoán kết hợp giữa:
 
 \begin{enumerate}
-  \item Mô hình LSTM để học các đặc trưng thời gian từ dữ liệu giao dịch lịch sử.
+  \item Bộ mã hóa Attention-BiLSTM để học các đặc trưng thời gian từ dữ liệu giao dịch lịch sử.
   \item Hệ thống truy xuất tài chính để lựa chọn tin tức có liên quan.
   \item Mô hình FinBERT \cite{ref8} để mã hóa thông tin văn bản thành các vector ngữ nghĩa.
   \item Cơ chế Cross-Attention \cite{ref10} và Gated Fusion để hợp nhất thông tin số và văn bản.
@@ -178,13 +178,13 @@ Trong đó:
 Lợi suất thực tế được xác định bằng log return:
 
 \[
-r_{t+1}= \ln\left(\frac{P_{t+1}}{P_t}\right)
+r_{t+1}= \ln\left(\frac{C_{t+1}}{C_t}\right)
 \]
 
-Trong đó $P_t$ là giá đóng cửa tại ngày $t$. Giá đóng cửa dự báo được khôi phục từ lợi suất dự báo:
+Trong đó $C_t$ là giá đóng cửa tại ngày $t$. Giá đóng cửa dự báo được khôi phục từ lợi suất dự báo:
 
 \[
-\hat P_{t+1}=P_t\exp(\hat r_{t+1})
+\hat C_{t+1}=C_t\exp(\hat r_{t+1})
 \]
 
 Nhãn phân loại xu hướng được xác định:
@@ -199,7 +199,7 @@ Như vậy, nghiên cứu không chỉ tập trung vào việc dự báo một g
 
 \subsection{Mục tiêu tổng quát}
 
-Mục tiêu tổng quát của nghiên cứu là đề xuất và đánh giá một kiến trúc học sâu kết hợp giữa LSTM và cơ chế truy xuất thông tin tài chính nhằm nâng cao khả năng dự báo chứng khoán Mỹ trong ngắn hạn. Mô hình hướng đến việc khai thác đồng thời dữ liệu giao dịch lịch sử và tin tức tài chính để xây dựng biểu diễn đầu vào đa phương thức. Trên cơ sở đó, nghiên cứu xây dựng mô hình RA-DT-LSTM thực hiện đồng thời hai nhiệm vụ: dự báo lợi suất cổ phiếu ngày giao dịch tiếp theo và phân loại xu hướng tăng hoặc giảm.
+Mục tiêu tổng quát của nghiên cứu là đề xuất và đánh giá một kiến trúc học sâu kết hợp giữa Attention-BiLSTM và cơ chế truy xuất thông tin tài chính nhằm nâng cao khả năng dự báo chứng khoán Mỹ trong ngắn hạn. Mô hình hướng đến việc khai thác đồng thời dữ liệu giao dịch lịch sử và tin tức tài chính để xây dựng biểu diễn đầu vào đa phương thức. Trên cơ sở đó, nghiên cứu xây dựng mô hình RA-DT-LSTM thực hiện đồng thời hai nhiệm vụ: dự báo lợi suất cổ phiếu ngày giao dịch tiếp theo và phân loại xu hướng tăng hoặc giảm.
 
 \subsection{Các mục tiêu cụ thể}
 
@@ -214,9 +214,9 @@ Thu thập và tích hợp các nguồn dữ liệu phục vụ dự báo chứn
 
 Thực hiện tiền xử lý, đồng bộ thời gian và xây dựng tập dữ liệu phù hợp cho bài toán dự báo.
 
-\textbf{Mục tiêu 2 -- Xây dựng mô hình LSTM dự báo}
+\textbf{Mục tiêu 2 -- Xây dựng bộ mã hóa chuỗi thời gian}
 
-Nghiên cứu và triển khai kiến trúc LSTM/BiLSTM để học các đặc trưng thời gian từ dữ liệu giao dịch. Khảo sát ảnh hưởng của độ dài chuỗi đầu vào, số tầng mạng, số đơn vị ẩn và các tham số huấn luyện đến kết quả dự báo.
+Nghiên cứu và triển khai các kiến trúc LSTM, BiLSTM và Attention-BiLSTM để học các đặc trưng thời gian từ dữ liệu giao dịch. Khảo sát ảnh hưởng của độ dài chuỗi đầu vào, số tầng mạng, số đơn vị ẩn và các tham số huấn luyện đến kết quả dự báo.
 
 \textbf{Mục tiêu 3 -- Phát triển hệ thống truy xuất thông tin tài chính}
 
@@ -224,7 +224,7 @@ Xây dựng cơ sở tri thức từ tin tức tài chính. Nghiên cứu kết 
 
 \textbf{Mục tiêu 4 -- Tích hợp thông tin tài chính vào mô hình dự báo}
 
-Sử dụng FinBERT \cite{ref8} để mã hóa văn bản tài chính. Nghiên cứu cơ chế Cross-Attention \cite{ref10} và Gated Fusion nhằm kết hợp biểu diễn từ nhánh LSTM và nhánh truy xuất tài liệu.
+Sử dụng FinBERT \cite{ref8} để mã hóa văn bản tài chính. Nghiên cứu cơ chế Cross-Attention \cite{ref10} và Gated Fusion nhằm kết hợp biểu diễn từ nhánh mã hóa thị trường và nhánh truy xuất tài liệu.
 
 \textbf{Mục tiêu 5 -- Phát triển cơ chế dự báo đa nhiệm}
 
@@ -239,11 +239,11 @@ Sử dụng hàm mất mát kết hợp để huấn luyện mô hình.
 
 \textbf{Mục tiêu 6 -- Đánh giá và phân tích hiệu quả}
 
-So sánh mô hình đề xuất với các mô hình cơ sở, thực hiện thí nghiệm loại bỏ thành phần (Ablation Study) và phân tích độ nhạy của hệ thống truy xuất. Đánh giá mô hình bằng các chỉ số hồi quy, phân loại và hiệu quả giao dịch mô phỏng.
+So sánh mô hình đề xuất với các mô hình cơ sở và phân tích ảnh hưởng của điều kiện thị trường. Đánh giá mô hình bằng các chỉ số hồi quy, phân loại và hiệu quả giao dịch mô phỏng.
 
 \section{Câu hỏi nghiên cứu}
 
-Nghiên cứu được định hướng bởi năm câu hỏi chính.
+Nghiên cứu được định hướng bởi bốn câu hỏi chính.
 
 {\small
 \renewcommand{\arraystretch}{1.25}
@@ -255,14 +255,13 @@ Nghiên cứu được định hướng bởi năm câu hỏi chính.
 RQ1 & Việc tích hợp RAG có cải thiện hiệu quả dự báo của LSTM so với mô hình chỉ sử dụng dữ liệu số không? & Đóng góp của thông tin truy xuất \\
 RQ2 & Việc Truy xuất hỗn hợp (BM25 + Dense) có mang lại hiệu quả tốt hơn so với chỉ sử dụng một phương pháp truy xuất không? & Giá trị của Truy xuất hỗn hợp \\
 RQ3 & Cross-Attention kết hợp Gated Fusion có hiệu quả hơn Feature Concatenation trong việc hợp nhất dữ liệu số và văn bản không? & Hiệu quả của cơ chế hợp nhất \\
-RQ4 & Mô hình đa nhiệm có thể cải thiện khả năng dự báo đồng thời lợi suất và xu hướng biến động giá không? & Đóng góp của Multi-Task Learning \\
-RQ5 & Hiệu quả của thông tin truy xuất có thay đổi theo điều kiện thị trường và mức độ biến động không? & Khả năng thích ứng với các trạng thái thị trường \\
+RQ4 & Hiệu quả của mô hình có thay đổi theo điều kiện thị trường và mức độ biến động không? & Khả năng thích ứng với các trạng thái thị trường \\
 \bottomrule
 \end{tabularx}
 \par}
 
 
-Các câu hỏi trên sẽ được chuyển thành những thí nghiệm cụ thể trong Chương 6. Đặc biệt, RQ1--RQ3 là những câu hỏi quan trọng nhất để chứng minh giá trị của kiến trúc đề xuất, trong khi RQ4--RQ5 giúp mở rộng đánh giá về khả năng ứng dụng của mô hình.
+Các câu hỏi trên sẽ được chuyển thành những thí nghiệm cụ thể trong Chương 6. Đặc biệt, RQ1--RQ3 là những câu hỏi trọng tâm để chứng minh giá trị của kiến trúc đề xuất, trong khi RQ4 giúp mở rộng đánh giá về khả năng ứng dụng của mô hình.
 
 \subsection{Giả thuyết nghiên cứu}
 
@@ -278,8 +277,7 @@ Từ các câu hỏi nghiên cứu, có thể xây dựng những giả thuyết
 H1 & Mô hình LSTM kết hợp thông tin truy xuất đạt kết quả dự báo tốt hơn LSTM chỉ sử dụng dữ liệu số. \\
 H2 & Truy xuất hỗn hợp mang lại hiệu quả tốt hơn so với chỉ sử dụng một phương pháp truy xuất. \\
 H3 & Cross-Attention và Gated Fusion cải thiện khả năng tích hợp thông tin so với Feature Concatenation. \\
-H4 & Học đa nhiệm cải thiện khả năng phân loại xu hướng mà không làm suy giảm đáng kể hiệu quả dự báo lợi suất. \\
-H5 & Giá trị của thông tin truy xuất khác nhau giữa các trạng thái thị trường. \\
+H4 & Hiệu quả của mô hình khác nhau giữa các trạng thái thị trường và mức biến động. \\
 \bottomrule
 \end{tabularx}
 \par}
@@ -301,26 +299,9 @@ Nghiên cứu sử dụng hai nhóm dữ liệu chính.
 
 \textbf{a. Dữ liệu định lượng}
 
-Dữ liệu giao dịch lịch sử bao gồm:
+Dữ liệu giao dịch lịch sử bao gồm các thuộc tính giá mở cửa (Open), giá cao nhất (High), giá thấp nhất (Low), giá đóng cửa (Close) và khối lượng giao dịch (Volume). Định nghĩa chi tiết của các thuộc tính này được trình bày tại Mục 3.2.1.
 
-{\small
-\renewcommand{\arraystretch}{1.25}
-\noindent
-\begin{tabularx}{\textwidth}{llY}
-\toprule
-\textbf{Đặc trưng} & \textbf{Ký hiệu} & \textbf{Mô tả} \\
-\midrule
-Open & $O_t$ & Giá mở cửa \\
-High & $H_t$ & Giá cao nhất \\
-Low & $L_t$ & Giá thấp nhất \\
-Close & $C_t$ & Giá đóng cửa \\
-Volume & $V_t$ & Khối lượng giao dịch \\
-\bottomrule
-\end{tabularx}
-\par}
-
-
-Ngoài các cột giá và khối lượng thô, nghiên cứu sử dụng 8 đặc trưng được tính toán từ dữ liệu lịch sử:
+Ngoài các cột giá và khối lượng thô, nghiên cứu sử dụng 8 đặc trưng được tính toán từ dữ liệu lịch sử (công thức chi tiết tại Mục 3.3.2):
 
 \begin{itemize}
   \item Lợi suất logarit hằng ngày (logret).
@@ -360,10 +341,10 @@ Nghiên cứu tập trung vào dự báo ngắn hạn với khoảng dự báo:
 H=1
 \]
 
-Trong đó $H$ là số phiên giao dịch tương lai cần dự báo. Cụ thể, tại thời điểm $t$, mô hình sử dụng dữ liệu lịch sử và thông tin tài chính đã có sẵn để dự báo giá đóng cửa của phiên giao dịch tiếp theo $t+1$.
+Trong đó $H$ là số phiên giao dịch tương lai cần dự báo. Cụ thể, tại thời điểm $t$, mô hình sử dụng dữ liệu lịch sử và thông tin tài chính đã có sẵn để dự báo giá đóng cửa của phiên giao dịch tiếp theo $t+1$ theo hai nhiệm vụ:
 
 \[
-\hat C_{t+1}=f_\theta(X_t,D_t)
+(\hat r_{t+1},\hat y_{t+1})=f_\theta(X_t,D_t), \qquad \hat C_{t+1}=C_t\exp(\hat r_{t+1})
 \]
 
 Mô hình đồng thời dự báo:
@@ -386,7 +367,7 @@ Nghiên cứu tập trung vào các phương pháp sau:
 \toprule
 \textbf{Thành phần} & \textbf{Phương pháp} \\
 \midrule
-Numerical forecasting & LSTM / BiLSTM \\
+Numerical forecasting & Attention-BiLSTM (so sánh với LSTM/BiLSTM) \\
 Financial retrieval & BM25 + Dense Retrieval \\
 Text representation & FinBERT \cite{ref8} \\
 Feature fusion & Cross-Attention \cite{ref10} + Gated Fusion \\
@@ -401,14 +382,15 @@ Các phương pháp thống kê và học máy truyền thống như ARIMA và X
 
 \subsection{Phạm vi đánh giá}
 
-Hiệu quả của mô hình được đánh giá trên hai khía cạnh:
+Hiệu quả của mô hình được đánh giá trên ba khía cạnh:
 
 \textbf{1. Đánh giá dự báo hồi quy}
 
 \begin{itemize}
   \item Mean Absolute Error (MAE).
+  \item Mean Squared Error (MSE).
   \item Root Mean Squared Error (RMSE).
-  \item Mean Absolute Percentage Error (MAPE).
+  \item Direction Accuracy (độ chính xác dấu lợi suất).
 \end{itemize}
 
 \textbf{2. Đánh giá dự báo phân loại}
@@ -421,6 +403,10 @@ Hiệu quả của mô hình được đánh giá trên hai khía cạnh:
   \item ROC-AUC.
   \item Matthews Correlation Coefficient (MCC).
 \end{itemize}
+
+\textbf{3. Đánh giá hiệu quả giao dịch mô phỏng}
+
+Hiệu quả giao dịch được ước lượng bằng chiến lược long-short theo điểm dự báo, bao gồm lợi nhuận tích lũy, lợi nhuận năm hóa, tỷ lệ Sharpe, mức sụt giảm tối đa (Maximum Drawdown) và thống kê kiểm định so với điểm ngẫu nhiên.
 
 \subsection{Các vấn đề nằm ngoài phạm vi nghiên cứu}
 
@@ -439,9 +425,9 @@ Hiệu quả của mô hình được đánh giá trên hai khía cạnh:
 
 Nghiên cứu hướng đến ba nhóm đóng góp chính: kiến trúc mô hình, phương pháp tích hợp dữ liệu và đánh giá thực nghiệm.
 
-\subsection{Tích hợp cơ chế truy xuất tài chính vào mô hình dự báo LSTM}
+\subsection{Tích hợp cơ chế truy xuất tài chính vào mô hình dự báo chuỗi thời gian}
 
-Đóng góp đầu tiên là đề xuất một kiến trúc kết hợp giữa mô hình học chuỗi thời gian và hệ thống truy xuất thông tin tài chính. Trong các mô hình LSTM truyền thống, biểu diễn đầu vào chủ yếu được xây dựng từ dữ liệu giao dịch lịch sử. Trong kiến trúc đề xuất, hệ thống truy xuất được sử dụng để tìm kiếm các tài liệu tài chính liên quan đến doanh nghiệp tại thời điểm dự báo. Các tài liệu sau đó được mã hóa thành những biểu diễn ngữ nghĩa và đưa vào quá trình hợp nhất đặc trưng. Điểm quan trọng của phương pháp là thông tin được truy xuất tham gia trực tiếp vào quá trình xây dựng biểu diễn dự báo, thay vì chỉ được sử dụng để tạo phần giải thích bằng văn bản sau khi mô hình đã đưa ra kết quả.
+Đóng góp đầu tiên là đề xuất một kiến trúc kết hợp giữa bộ mã hóa chuỗi thời gian Attention-BiLSTM và hệ thống truy xuất thông tin tài chính. Trong các mô hình LSTM truyền thống, biểu diễn đầu vào chủ yếu được xây dựng từ dữ liệu giao dịch lịch sử. Trong kiến trúc đề xuất, hệ thống truy xuất được sử dụng để tìm kiếm các tài liệu tài chính liên quan đến doanh nghiệp tại thời điểm dự báo. Các tài liệu sau đó được mã hóa thành những biểu diễn ngữ nghĩa và đưa vào quá trình hợp nhất đặc trưng. Điểm quan trọng của phương pháp là thông tin được truy xuất tham gia trực tiếp vào quá trình xây dựng biểu diễn dự báo, thay vì chỉ được sử dụng để tạo phần giải thích bằng văn bản sau khi mô hình đã đưa ra kết quả.
 
 \subsection{Khai thác tin tức tài chính qua truy xuất theo thời điểm}
 
@@ -451,7 +437,6 @@ Nghiên cứu hướng đến ba nhóm đóng góp chính: kiến trúc mô hìn
   \item Chỉ sử dụng dữ liệu thị trường.
   \item Dữ liệu thị trường kết hợp tin tức.
   \item So sánh các phương pháp truy xuất (BM25, Dense, Hybrid).
-  \item Đánh giá ảnh hưởng của số lượng tài liệu top-k.
 \end{itemize}
 
 Thiết kế này cho phép phân tích đóng góp của truy xuất tin tức đối với dự báo.
@@ -469,14 +454,13 @@ Việc sử dụng hai nhánh đầu ra chung một biểu diễn hợp nhất c
 
 \subsection{Đánh giá thực nghiệm}
 
-Bên cạnh kiến trúc đề xuất, nghiên cứu hướng đến xây dựng một quy trình đánh giá có khả năng xác định đóng góp của từng thành phần. Các nội dung đánh giá bao gồm:
+Bên cạnh kiến trúc đề xuất, nghiên cứu hướng đến xây dựng một quy trình đánh giá có khả năng xác định hiệu quả của mô hình và các thành phần chính. Các nội dung đánh giá bao gồm:
 
 \begin{itemize}
   \item So sánh với những mô hình dự báo cơ sở.
   \item Phân tích đóng góp của RAG.
-  \item Phân tích đóng góp của từng nguồn dữ liệu.
+  \item Phân tích ảnh hưởng của từng phương pháp truy xuất (BM25, Dense, Hybrid).
   \item So sánh các phương pháp hợp nhất đặc trưng.
-  \item Đánh giá ảnh hưởng của số lượng tài liệu được truy xuất.
 \end{itemize}
 
 Các thí nghiệm được thiết kế theo nguyên tắc phân chia dữ liệu theo thời gian và kiểm soát rò rỉ thông tin tương lai.
@@ -509,9 +493,9 @@ Cụ thể:
 \begin{itemize}
   \item \textbf{Chương 1 -- Giới thiệu:} Xác định vấn đề nghiên cứu và định hướng giải quyết thông qua mô hình RA-DT-LSTM.
   \item \textbf{Chương 2 -- Tổng quan nghiên cứu:} Trình bày các kiến thức về dự báo chuỗi thời gian, LSTM, RAG, FinBERT, cơ chế Attention và những nghiên cứu liên quan.
-  \item \textbf{Chương 3 -- Phương pháp nghiên cứu:} Giải thích quá trình thu thập dữ liệu, xử lý dữ liệu, truy xuất tài liệu và thiết kế thực nghiệm.
-  \item \textbf{Chương 4 -- Kiến trúc mô hình đề xuất:} Trình bày chi tiết các thành phần của RA-DT-LSTM, bao gồm nhánh LSTM, nhánh RAG, cơ chế hợp nhất và hai nhánh dự báo.
-  \item \textbf{Chương 5 -- Triển khai hệ thống:} Mô tả quá trình hiện thực hóa mô hình bằng các công nghệ và thư viện được lựa chọn.
+  \item \textbf{Chương 3 -- Phương pháp nghiên cứu:} Giải thích quá trình thu thập dữ liệu, xử lý dữ liệu, phương pháp truy xuất tài liệu và thiết kế thực nghiệm.
+  \item \textbf{Chương 4 -- Kiến trúc mô hình đề xuất:} Trình bày chi tiết các thành phần của RA-DT-LSTM, bao gồm nhánh mã hóa thị trường (Attention-BiLSTM), nhánh truy xuất - văn bản, cơ chế hợp nhất và hai nhánh dự báo.
+  \item \textbf{Chương 5 -- Triển khai hệ thống:} Mô tả quá trình xây dựng mô hình bằng các công nghệ và thư viện được lựa chọn.
   \item \textbf{Chương 6 -- Thực nghiệm và kết quả:} Đánh giá mô hình thông qua các thí nghiệm so sánh, loại bỏ thành phần và phân tích độ nhạy.
   \item \textbf{Chương 7 -- Kết luận và hướng phát triển:} Tổng kết kết quả nghiên cứu và đề xuất các hướng cải tiến tiếp theo.
 \end{itemize}

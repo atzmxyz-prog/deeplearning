@@ -14,6 +14,13 @@
 \usepackage{tabularx}
 \usepackage{booktabs}
 \usepackage{float}
+\usepackage[
+  a4paper,
+  left=2.5cm,
+  right=2.5cm,
+  top=2.5cm,
+  bottom=2.5cm
+]{geometry}
 \usepackage{hyperref}
 \hypersetup{
     colorlinks=true,
@@ -29,6 +36,7 @@
   \renewcommand{\contentsname}{Mục lục}
 }
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{Z}{>{\centering\arraybackslash}X}
 \emergencystretch=3em
 
 \begin{document}
@@ -39,9 +47,9 @@
 
 \center
 
-{\LARGE ĐẠI HỌC KHOA HỌC TỰ NHIÊN}\\[1.5cm]
-{\Large NGÀNH HỆ THỐNG THÔNG TIN}\\[0.5cm]
-{\large Môn học: Tên môn học}\\[0.5cm]
+{\LARGE ĐẠI HỌC SÀI GÒN}\\[1.5cm]
+{\Large NGÀNH KHOA HỌC DỮ LIỆU}\\[0.5cm]
+{\large Môn học: Học sâu}\\[0.5cm]
 
 \HRule \\[0.4cm]
 { \LARGE \bfseries Dự báo thị trường chứng khoán\\[0.25cm]
@@ -51,18 +59,18 @@
 \begin{minipage}{0.4\textwidth}
 \begin{flushleft} \large
 \emph{Học viên:}\\
-Tên học viên -- MSSV
+Nguyễn Trần Phi Anh -- 3124580004
 \end{flushleft}
 \end{minipage}
 ~
 \begin{minipage}{0.4\textwidth}
 \begin{flushright} \large
 \emph{Giảng viên:} \\
-TS. Tên giảng viên
+TS. Đỗ Như Tài
 \end{flushright}
 \end{minipage}\\[2cm]
 
-\IfFileExists{logo/rsz_3logo-khtn.png}{\includegraphics{logo/rsz_3logo-khtn.png}\\[1cm]}{}
+\includegraphics[width=0.8\textwidth,height=5cm,keepaspectratio]{sgu.jpg}
 
 \vfill
 

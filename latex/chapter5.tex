@@ -1,47 +1,186 @@
 \chapter{TRIỂN KHAI HỆ THỐNG}
 
-\section{Môi trường và công cụ triển khai}
+Chương này mô tả cách xây dựng hệ thống bằng mã nguồn và công cụ cụ thể. Các quy trình nghiên cứu đã trình bày trong Chương 3 được tham chiếu lại; nội dung ở đây tập trung vào module, cấu trúc lưu trữ và cách vận hành.
+
+\section{Môi trường và tổ chức mã nguồn}
 
 \subsection{Môi trường thực nghiệm}
 
+Mã nguồn được tổ chức theo hướng module hóa bằng Python và PyTorch, chạy được trên môi trường có CPU hoặc GPU/XPU. Cấu hình chung được khai báo trong \texttt{setting/config.yaml}, bao gồm danh sách 30 mã cổ phiếu theo ngành, cửa sổ đầu vào $L=60$, 8 đặc trưng thị trường, mốc chia dữ liệu theo thời gian, tham số mô hình, huấn luyện và truy xuất. Từ cấu hình này, các đường dẫn dữ liệu được sinh tự động theo \texttt{dataset\_id} (ví dụ \texttt{data/features\_30/}).
+
+Các thí nghiệm được chạy thông qua notebook trong \texttt{src/notebooks/}; phiên bản chạy trên Google Colab nằm trong \texttt{src/notebooks/colab/}. Mỗi notebook đọc cấu hình, dữ liệu đã tiền xử lý, huấn luyện mô hình cho 5 seed và ghi kết quả vào thư mục \texttt{experiments/}.
+
 \subsection{Thư viện và phụ thuộc}
 
-\subsection{Tổ chức mã nguồn}
+Các thư viện chính được sử dụng gồm:
 
-\section{Pipeline thu thập và tiền xử lý dữ liệu}
+\begin{itemize}
+  \item \textbf{PyTorch:} định nghĩa và huấn luyện các mô hình mạng nơ-ron (LSTM, BiLSTM, Attention-BiLSTM, RA-DT-LSTM).
+  \item \textbf{NumPy, Pandas:} xử lý mảng, chuỗi thời gian và lưu trữ dữ liệu dạng CSV/NPZ.
+  \item \textbf{Transformers:} tải và chạy mô hình FinBERT đóng băng từ \texttt{models/finbert/} để tạo embedding tài liệu.
+  \item \textbf{rank\_bm25:} xây dựng chỉ mục và truy vấn BM25.
+  \item \textbf{statsmodels:} ước lượng mô hình ARIMA cho thí nghiệm E02.
+  \item \textbf{XGBoost:} huấn luyện mô hình cây tăng cường cho thí nghiệm E03.
+  \item \textbf{SciPy, scikit-learn:} tính hệ số tương quan, kiểm định thống kê và các chỉ số đánh giá.
+\end{itemize}
 
-\subsection{Lựa chọn vũ trụ cổ phiếu và dữ liệu FNSPID}
+\subsection{Cấu trúc module}
 
-\subsection{Kiểm tra chất lượng dữ liệu giá}
+\begin{itemize}
+  \item \texttt{src/data/}: đọc dữ liệu giá, sinh đặc trưng, tạo cửa sổ trượt, chia tập, chuẩn hóa, căn chỉnh tin tức theo ngày giao dịch và lưu artifact.
+  \item \texttt{src/models/}: định nghĩa kiến trúc các mô hình (\texttt{lstm.py}, \texttt{bilstm.py}, \texttt{attention.py}, \texttt{fusion.py}, \texttt{ra\_dt\_lstm.py}) và các mô hình cơ sở (\texttt{random\_walk.py}, \texttt{arima.py}, \texttt{xgboost.py}).
+  \item \texttt{src/retrieval/}: tiền xử lý tài liệu, xây dựng chỉ mục BM25, chỉ mục Dense bằng FinBERT và hàm truy xuất hỗn hợp.
+  \item \texttt{src/training/}: vòng lặp huấn luyện, hàm mất mát kết hợp, quản lý seed, lưu checkpoint và tổng hợp kết quả theo seed.
+  \item \texttt{src/evaluation/}: chỉ số hồi quy, phân loại, giao dịch mô phỏng, đánh giá truy xuất và các kiểm định thống kê.
+  \item \texttt{experiments/}: kết quả từng thí nghiệm theo seed (\texttt{metrics.json}, \texttt{predictions.csv}, \texttt{checkpoint.pt}) và bảng tổng hợp (\texttt{summary.csv}).
+\end{itemize}
 
-\subsection{Xây dựng đặc trưng và cửa sổ đầu vào}
+\section{Pipeline dữ liệu}
 
-\subsection{Tổng hợp tin tức theo ngày giao dịch}
+\subsection{Tạo artifact giá và đặc trưng}
 
-\section{Xây dựng và vận hành kho truy xuất}
+Pipeline dữ liệu được xây dựng trong \texttt{src/data/pipeline.py}. Với mỗi mã cổ phiếu chương trình thực hiện các bước:
 
-\subsection{Tiền xử lý và chia đoạn tin tức}
+\begin{enumerate}
+  \item Đọc tệp CSV giá, chuyển các cột số về kiểu số, sắp xếp theo ngày và loại các dòng lỗi được khai báo trong cấu hình.
+  \item Điều chỉnh các chênh lệch giá do tách cổ phiếu (split adjustment) bằng hệ số quy định trong cấu hình nếu mức nhảy giá vượt ngưỡng $1.5$ lần.
+  \item Sinh 8 đặc trưng: log lợi suất, RSI 14 phiên, MACD chuẩn hóa theo giá, tỷ lệ so với SMA10, tỷ lệ so với SMA20, độ biến động 20 phiên, thay đổi log khối lượng và $z$-score khối lượng 20 phiên. Ngày mục tiêu là lợi suất logarit của phiên kế tiếp.
+  \item Chuẩn hóa từng đặc trưng bằng mean và standard deviation của riêng tập huấn luyện; thống kê được lưu vào \texttt{scaler.json}.
+  \item Tạo cửa sổ trượt độ dài $L=60$ với mỗi hàng là vector đặc trưng của một phiên; cửa sổ vắt qua ranh giới giữa các tập bị loại bỏ.
+\end{enumerate}
 
-\subsection{Chỉ mục BM25}
+Kết quả trên bộ dữ liệu \texttt{features\_30}:
 
-\subsection{Chỉ mục Dense và embedding FinBERT}
+\begin{itemize}
+  \item Tập huấn luyện: 66.977 cửa sổ, từ 2010-01-04 đến 2018-12-31.
+  \item Tập validation: 15.120 cửa sổ, từ 2019-01-02 đến 2020-12-31.
+  \item Tập kiểm thử: 22.469 cửa sổ, từ 2021-01-04 đến 2023-12-28.
+  \item Số cửa sổ bị loại do nằm trên ranh giới chia tập: 60.
+\end{itemize}
 
-\subsection{Truy xuất hỗn hợp và sinh top-k}
+Các artifact được lưu tại \texttt{data/features\_30/price\_features.csv}, \texttt{price\_windows.npz}, \texttt{scaler.json} và \texttt{splits.json}.
+
+\subsection{Kiểm tra chất lượng dữ liệu}
+
+Dữ liệu giá thô được kiểm tra bằng các quy tắc trong cấu hình và các tệp báo cáo trong \texttt{data/processed/}:
+
+\begin{itemize}
+  \item Loại các dòng giá bất thường: \texttt{KO} ngày 2001-09-12, \texttt{AAPL} ngày 1981-08-10, \texttt{BAC} ngày 1995-05-29.
+  \item Điều chỉnh các lần tách cổ phiếu trên bộ dữ liệu lịch sử: \texttt{AAPL} (hệ số 4), \texttt{AMZN} (20), \texttt{GOOG} (20), \texttt{GE} (0,156), \texttt{CSX} (3), chỉ áp dụng khi mức nhảy quanh ngày 2020-07-06 vượt ngưỡng $1.5$ lần.
+  \item Kiểm tra trùng ngày, kiểm tra cột bắt buộc và ghi nhận các biến động cực trị để rà soát thủ công; các sự kiện thị trường thực như cú sốc của \texttt{AIG} năm 2008 được giữ lại.
+\end{itemize}
+
+Thông tin kiểm tra được tổng hợp trong \texttt{universe\_30\_report.json}; mã băm của các tệp dữ liệu chính được ghi trong \texttt{dataset\_30\_manifest.json} để phục vụ việc tái lập.
+
+\subsection{Đồng bộ tin tức theo ngày giao dịch}
+
+Tập tin tức FNSPID sau khi lọc cho 30 mã cổ phiếu có 195.216 bài báo. Mỗi bài báo được gán \texttt{doc\_id}, mã cổ phiếu, thời điểm công bố theo múi giờ miền Đông Hoa Kỳ (\texttt{date\_et}) và văn bản gồm tiêu đề và nội dung. Các bài báo trùng lặp được loại theo mã, thời gian và tiêu đề đã chuẩn hóa.
+
+Thời điểm công bố được gán ngày giao dịch theo quy tắc trong Mục 3.4: bài công bố trước 16:00 được gán cho ngày đó, bài công bố sau 16:00 hoặc ngoài ngày giao dịch được gán cho ngày giao dịch kế tiếp. Ngoài ra, hệ thống tổng hợp cảm xúc theo ngày trong \texttt{news\_daily\_et\_30.csv} (52.832 dòng) với các cột \texttt{sentiment\_mean}, \texttt{sentiment\_std}, \texttt{article\_count}, \texttt{pos\_share}, \texttt{neg\_share}. Với E07/E08, dữ liệu tin tức được biểu diễn bằng embedding tài liệu và căn chỉnh với từng cửa sổ giá theo khóa (mã, ngày) trong \texttt{src/data/fusion.py}. Độ phủ mask tài liệu của tập truy xuất là 97,35\% ở tập huấn luyện và 100\% ở tập validation/kiểm thử.
+
+\section{xây dựng kho truy xuất}
+
+\subsection{Xây dựng tài liệu và chỉ mục BM25}
+
+Mỗi bài báo sau tiền xử lý được lưu thành một tài liệu trong \texttt{data/index\_30/docs.pkl}. Chỉ mục BM25 được xây dựng trên các token đã chuyển chữ thường, loại stopword và giữ các token có độ dài lớn hơn 1. Tham số $k_1=1.5$ và $b=0.75$. Với mỗi truy vấn theo (mã cổ phiếu, ngày giao dịch), hàm tìm kiếm tính điểm BM25, loại các tài liệu có thời điểm sau cutoff rồi lấy $K$ tài liệu có điểm cao nhất. Chỉ mục được lưu dạng pickle trong \texttt{data/index\_30/}.
+
+\subsection{Chỉ mục Dense với FinBERT}
+
+FinBERT được sử dụng ở chế độ đóng băng từ thư mục \texttt{models/finbert/}. Văn bản được token hóa với độ dài tối đa 256 token, đưa qua mô hình theo batch kích thước 32 và tổng hợp theo mean pooling trên các token hợp lệ. Vector kết quả được chuẩn hóa $L_2$ và lưu ở \texttt{float16}. Tìm kiếm Dense tương ứng là phép nhân ma trận embedding tài liệu với vector truy vấn; các tài liệu sau cutoff bị gán điểm $-\infty$ trước khi sắp xếp.
+
+\subsection{Truy xuất hỗn hợp và lưu kết quả top-k}
+
+Truy xuất hỗn hợp dùng Reciprocal Rank Fusion với $k=60$, $\alpha=0.5$ và mở rộng tập ứng viên theo hệ số 20 trước khi lọc thời gian và chọn top-$K$. Chương trình lưu kết quả theo từng phương thức:
+
+\begin{itemize}
+  \item \textbf{E07:} mỗi tài liệu được biểu diễn bằng một vector tin tức 768 chiều (tổng hợp từ top-$K$ tài liệu); ba biến thể BM25, Dense, Hybrid được lưu tương ứng trong \texttt{e07\_bm25\_news.npz}, \texttt{e07\_dense\_news.npz}, \texttt{e07\_hybrid\_news.npz}.
+  \item \textbf{E08:} lưu đủ $K=5$ embedding tài liệu cùng mặt nạ trong \texttt{e08\_hybrid\_docs.npz} với kích thước $(N,5,768)$ cho mỗi tập.
+\end{itemize}
+
+Kiểm tra cutoff được chạy trên tệp \texttt{rq2\_retrieval\_test.csv} trong thư mục \texttt{data/results\_30/}: 1.500 dòng tương ứng 100 phiên của mã NVDA, 3 phương thức và 5 tài liệu mỗi phiên; không có tài liệu nào có thời điểm công bố vượt quá cutoff. Các tệp kết quả truy xuất được dùng trực tiếp cho E07/E08 để bảo đảm mọi mô hình nhìn thấy cùng một tập tài liệu ứng với mỗi mẫu.
 
 \section{Triển khai mô hình RA-DT-LSTM}
 
-\subsection{Hiện thực các khối mô hình}
+\subsection{Xây dựng các khối mạng}
 
-\subsection{Quy trình huấn luyện}
+Mô hình được định nghĩa trong \texttt{src/models/ra\_dt\_lstm.py} gồm:
+
+\begin{itemize}
+  \item \texttt{AttentionBiLSTM} (\texttt{src/models/attention.py}): BiLSTM nhiều tầng, attention tuyến tính trên trục thời gian, dropout và phép tổng có trọng số.
+  \item Lớp chiếu tin tức: \texttt{Linear(768, 2H) + ReLU + Dropout}.
+  \item \texttt{MultiheadAttention(2H, cross\_heads)} với truy vấn là trạng thái thị trường và key/value là các embedding tài liệu đã chiếu; \texttt{key\_padding\_mask} lấy từ mặt nạ tài liệu.
+  \item Cổng \texttt{Linear(4H, 2H)} + sigmoid và phép trộn $g\odot h^{M} + (1-g)\odot c$.
+  \item Hai head tuyến tính \texttt{Linear(2H,1)} cho hồi quy và phân loại.
+\end{itemize}
+
+Tất cả mô hình được xây dựng từ các module chuẩn của PyTorch; không tinh chỉnh FinBERT trong quá trình huấn luyện. Chế độ trích xuất đặc trưng của E07 có lớp \texttt{ConcatFusion} trong \texttt{src/models/fusion.py}: cùng bộ mã hóa Attention-BiLSTM, một lớp chiếu tin tức và phép nối vector trước hai head.
+
+\subsection{Vòng lặp huấn luyện và tối ưu hóa}
+
+Quy trình huấn luyện nằm trong \texttt{src/training/train.py}:
+
+\begin{itemize}
+  \item Tối ưu hóa bằng AdamW với suy giảm trọng số; cắt gradient theo chuẩn $L_2$ với ngưỡng 1,0.
+  \item Hàm mất mát \texttt{DualTaskLoss}: Huber loss trên lợi suất chuẩn hóa cộng BCEWithLogits trên nhãn hướng với hệ số $\lambda$ cấu hình.
+  \item Theo dõi loss trên validation sau mỗi epoch; lưu mô hình tốt nhất theo validation loss; dừng sớm nếu không cải thiện sau \texttt{patience} epoch (mặc định 5), tối đa 25 epoch.
+  \item Dữ liệu được nạp theo batch bằng \texttt{DataLoader}; nhãn lợi suất được chuẩn hóa bằng mean/std của tập huấn luyện và được khôi phục ở bước dự báo.
+\end{itemize}
+
+Cấu hình mặc định cho các mô hình mạng: hidden 64, 2 tầng, dropout 0,2, learning rate $10^{-3}$, weight decay $10^{-4}$, batch size 256, $\lambda=1$. Với E08, tìm kiếm siêu tham số trên validation (30 trial) chọn cấu hình: hidden 96, 1 tầng, dropout 0,2, 8 head Cross-Attention, learning rate $1{,}136\times10^{-3}$, weight decay $5{,}717\times10^{-3}$, batch size 128, $\lambda=1$; validation loss tốt nhất ghi nhận khoảng 1,296.
 
 \subsection{Quản lý seed, checkpoint và cấu hình}
 
-\section{Quy trình thực nghiệm và đánh giá}
+Mỗi thí nghiệm chạy trên 5 seed cố định: 13, 42, 7, 21, 99. Hàm \texttt{set\_seed} thiết lập seed cho Python, NumPy và PyTorch trước khi khởi tạo mô hình và DataLoader; hàm \texttt{pick\_device} chọn thiết bị tính toán. Với mỗi seed, chương trình lưu trong \texttt{experiments/<experiment>/seeds/seed\_<seed>/}:
 
-\subsection{Mã thí nghiệm và cách chạy}
+\begin{itemize}
+  \item \texttt{config.yaml}: cấu hình và lịch sử loss train/validation, giá trị validation loss tốt nhất.
+  \item \texttt{metrics.json}: toàn bộ chỉ số đánh giá của seed.
+  \item \texttt{predictions.csv}: dự đoán lợi suất, xác suất tăng và nhãn thực tế trên tập kiểm thử.
+  \item \texttt{checkpoint.pt}: trọng số mô hình tốt nhất.
+\end{itemize}
+
+Sau khi chạy đủ các seed, hàm \texttt{aggregate\_seeds} tổng hợp thành \texttt{summary.csv} và \texttt{summary.json} (mean, standard deviation qua các seed) và ghi manifest mô tả thí nghiệm.
+
+\section{Quy trình chạy thực nghiệm và đánh giá}
+
+\subsection{Mã thí nghiệm E01--E08}
+
+\begin{itemize}
+  \item \textbf{E01 -- Random Walk:} dự báo lợi suất 0, xác suất tăng 0,5.
+  \item \textbf{E02 -- ARIMA:} ARIMA$(1,1,0)$ trên log giá đóng cửa theo từng mã, cập nhật one-step.
+  \item \textbf{E03 -- XGBoost:} đặc trưng tóm tắt cửa sổ gồm giá trị cuối, trung bình và độ lệch chuẩn ($3F=24$ đặc trưng); 300 cây, độ sâu tối đa 4, learning rate 0,05.
+  \item \textbf{E04 -- LSTM:} LSTM một chiều, hidden 64, 2 tầng, dropout 0,2, hai head dự báo.
+  \item \textbf{E05 -- BiLSTM:} cùng cấu hình LSTM nhưng hai chiều.
+  \item \textbf{E06 -- Attention-BiLSTM:} BiLSTM kết hợp attention pooling theo thời gian, chỉ dùng dữ liệu giá.
+  \item \textbf{E07 -- Retrieval + Concatenation:} Attention-BiLSTM kết hợp embedding tin tức qua phép nối đặc trưng; ba biến thể truy xuất BM25, Dense và Hybrid.
+  \item \textbf{E08 -- RA-DT-LSTM:} truy xuất Hybrid top-$K=5$, Cross-Attention, Gated Fusion và học đa nhiệm; cấu hình cuối từ tìm kiếm siêu tham số trên validation.
+\end{itemize}
 
 \subsection{Lưu trữ kết quả và khả năng tái lập}
 
-\subsection{Kiểm soát rò rỉ dữ liệu}
+Mỗi thí nghiệm có tệp mô tả \texttt{experiment.yaml} và \texttt{record.md}; kết quả tổng hợp nằm ở \texttt{summary.csv}/\texttt{summary.json}, chi tiết theo seed nằm ở \texttt{seed\_metrics.csv} và thư mục \texttt{seeds/}. Các notebook tương ứng:
+
+\begin{itemize}
+  \item \texttt{src/notebooks/colab/06\_attention\_bilstm\_colab.ipynb} (E06 và biến thể cửa sổ 120).
+  \item \texttt{src/notebooks/fusion/07\_retrieval\_concat.ipynb} và bản Colab cho E07.
+  \item Các notebook E08 trong thư mục \texttt{src/notebooks/fusion/}: \path{08_ra_dt_lstm.ipynb}, \path{08_hyperparameter_search.ipynb}. Bản Colab cho E08 nằm trong \texttt{src/notebooks/colab/}.
+  \item Các notebook phân tích RQ trong \texttt{src/notebooks/rq/} đọc lại kết quả đã lưu, không chạy lại mô hình.
+\end{itemize}
+
+Việc lưu dự đoán theo từng seed cho phép tính lại các chỉ số, phân tích theo giai đoạn thị trường và kiểm tra tính nhất quán giữa các mô hình trên cùng tập kiểm thử.
+
+\subsection{Kiểm tra tự động rò rỉ dữ liệu}
+
+Các biện pháp kiểm soát được dataset đồng thời trong pipeline và bước đánh giá:
+
+\begin{itemize}
+  \item Cửa sổ có ngày dự báo và ngày mục tiêu khác tập bị loại khỏi tập dữ liệu (60 cửa sổ tại ranh giới).
+  \item Mean và standard deviation của scaler chỉ ước lượng từ tập huấn luyện.
+  \item Cutoff tin tức 16:00 múi giờ miền Đông Hoa Kỳ được kiểm tra trước khi xếp hạng tài liệu và kiểm tra trên tệp kết quả truy xuất (0 vi phạm trong kiểm tra).
+  \item Tập validation chỉ dùng để chọn mô hình/siêu tham số; tập kiểm thử chỉ chạm một lần ở bước đánh giá cuối.
+  \item Ngưỡng phân loại chế độ thị trường trong phân tích RQ4 được tính từ tập huấn luyện, không dùng thông tin tương lai.
+\end{itemize}
 
 \section{Tổng kết chương}
+
+Chương này đã mô tả việc xây dựng hệ thống từ dữ liệu, kho truy xuất, mô hình, huấn luyện đến lưu trữ kết quả và kiểm soát rò rỉ dữ liệu. Các thành phần đều được tổ chức thành module có thể tái sử dụng; mỗi thí nghiệm được chạy trên cùng pipeline, cùng 5 seed và lưu đầy đủ dự đoán, chỉ số, cấu hình và checkpoint. Chương 6 trình bày các kết quả thực nghiệm thu được từ hệ thống này.

@@ -1,43 +1,203 @@
 \chapter{KIẾN TRÚC MÔ HÌNH ĐỀ XUẤT}
 
-\section{Tổng quan kiến trúc RA-DT-LSTM}
+Chương này trình bày thiết kế chi tiết của mô hình RA-DT-LSTM. Cơ sở lý thuyết của các thành phần được trình bày trong Chương 2; quy trình dữ liệu và truy xuất được trình bày trong Chương 3 và chỉ được tham chiếu lại ở đây.
 
-\subsection{Định hướng thiết kế}
+\section{Tổng quan kiến trúc RA-DT-LSTM}
 
 \subsection{Sơ đồ kiến trúc tổng thể}
 
-\subsection{Luồng dữ liệu trong mô hình}
+Mô hình RA-DT-LSTM nhận hai nguồn thông tin tại thời điểm dự báo $t$:
+
+\begin{itemize}
+  \item Chuỗi đặc trưng thị trường $X_t\in\mathbb{R}^{L\times F}$ gồm $L$ phiên gần nhất và $F$ đặc trưng.
+  \item Tập tài liệu tin tức $D_t=\{d_1,d_2,\ldots,d_K\}$ do hệ thống truy xuất hỗn hợp trả về theo điều kiện thời điểm.
+\end{itemize}
+
+Luồng xử lý của mô hình gồm năm bước. Thứ nhất, nhánh thị trường mã hóa $X_t$ bằng bộ mã hóa Attention-BiLSTM để tạo vector biểu diễn trạng thái thị trường $h^{M}_t$. Thứ hai, hệ thống truy xuất tin tức đã được xây dựng từ Chương 3 cung cấp $K$ tài liệu phù hợp; mỗi tài liệu được mã hóa bằng FinBERT được giữ cố định tham số (đóng băng) thành một vector $768$ chiều. Thứ ba, một lớp chiếu tuyến tính đưa các vector tài liệu về không gian biểu diễn chung với trạng thái thị trường. Thứ tư, cơ chế Cross-Attention cho phép trạng thái thị trường đóng vai trò truy vấn (query) để trích xuất ngữ cảnh tin tức liên quan, sau đó Gated Fusion kết hợp trạng thái thị trường và ngữ cảnh tin tức thành biểu diễn hợp nhất $h_t$. Cuối cùng, hai nhánh đầu ra thực hiện đồng thời dự báo lợi suất và xác suất giá tăng của phiên giao dịch tiếp theo.
+
+Cấu trúc tổng quát được minh họa trong Hình~\ref{fig:generalStructure}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{generalstructure.png}
+    \caption{Kiến trúc tổng thể của RA-DT-LSTM}
+    \label{fig:generalStructure}
+\end{figure}
+
+\subsection{Quy ước ký hiệu và luồng dữ liệu}
+
+\begin{itemize}
+  \item $L$: độ dài cửa sổ đầu vào; cấu hình chính sử dụng $L=60$ phiên.
+  \item $F$: số lượng đặc trưng thị trường; bộ dữ liệu sử dụng $F=8$.
+  \item $H$: số đơn vị ẩn của mỗi hướng trong BiLSTM; kích thước biểu diễn thị trường là $2H$.
+  \item $K$: số tài liệu tin tức được truy xuất; mặc định $K=5$.
+  \item $D$: số chiều embedding của FinBERT; $D=768$.
+  \item $dt$: chiều của mỗi head trong Cross-Attention; trong phần triển khai $dt=2H$.
+  \item $h^{M}_t\in\mathbb{R}^{2H}$: biểu diễn trạng thái thị trường.
+  \item $c_t\in\mathbb{R}^{2H}$: ngữ cảnh tin tức sau Cross-Attention.
+  \item $h_t\in\mathbb{R}^{2H}$: biểu diễn đa phương thức sau Gated Fusion.
+\end{itemize}
+
+Các đặc trưng thị trường được chuẩn hóa bằng thống kê của tập huấn luyện, còn mục tiêu lợi suất được chuẩn hóa thành $z$-score trước khi tính hàm mất mát và được khôi phục về đơn vị lợi suất khi đánh giá. Với mỗi mẫu, đầu vào của nhánh tin tức có thêm mặt nạ (mask) đánh dấu tài liệu hợp lệ; các vị trí không có tài liệu sẽ không tham gia vào attention.
 
 \section{Bộ mã hóa dữ liệu thị trường}
 
 \subsection{Kiến trúc Attention-BiLSTM}
 
-\subsection{Trích xuất biểu diễn thị trường}
+Cho chuỗi đầu vào $X_t=(x_{t-L+1},\ldots,x_t)$ với $x_t\in\mathbb{R}^{F}$. Mạng BiLSTM gồm $L_{\text{layer}}$ tầng, mỗi tầng có $H$ đơn vị ẩn cho mỗi hướng. Tại bước thời gian $\tau$, trạng thái ẩn hai chiều là:
+
+\[
+\overrightarrow h_\tau = \operatorname{LSTM}_{\rightarrow}\left(x_\tau,\overrightarrow h_{\tau-1}\right),\qquad
+\overleftarrow h_\tau = \operatorname{LSTM}_{\leftarrow}\left(x_\tau,\overleftarrow h_{\tau+1}\right)
+\]
+
+\[
+o_\tau = \left[\overrightarrow h_\tau;\overleftarrow h_\tau\right]\in\mathbb{R}^{2H}
+\]
+
+Khác với việc chỉ lấy trạng thái ẩn cuối cùng, Attention-BiLSTM tính trọng số cho từng bước thời gian:
+
+\[
+\alpha_\tau = \frac{\exp\left(w_a^{\top}o_\tau+b_a\right)}
+{\sum_{j=1}^{L}\exp\left(w_a^{\top}o_j+b_a\right)}
+\]
+
+\[
+h^{M}_t = \operatorname{Dropout}\left(\sum_{\tau=1}^{L}\alpha_\tau o_\tau\right)
+\]
+
+Trong phần triển khai, lớp attention là một phép chiếu tuyến tính từ $2H$ chiều xuống một giá trị vô hướng, áp dụng theo chiều thời gian và chuẩn hóa bằng softmax. Cơ chế này cho phép mô hình tập trung vào những phiên giao dịch có ảnh hưởng lớn trong cửa sổ lịch sử, thay vì coi mọi phiên có vai trò như nhau. Cấu hình cuối của E08 sử dụng $H=96$, một tầng BiLSTM và dropout $0.2$; các mô hình cơ sở E04--E06 sử dụng $H=64$, hai tầng và dropout $0.2$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{attentionBilstm.png}
+    \caption{Kiến trúc bộ mã hóa Attention-BiLSTM}
+    \label{fig:Attention-BiLSTM}
+\end{figure}
+
+\subsection{Biểu diễn trạng thái thị trường}
+
+Vector $h^{M}_t\in\mathbb{R}^{2H}$ là biểu diễn cô đọng của toàn bộ cửa sổ giá và khối lượng. Vector này đóng hai vai trò: là truy vấn (query) trong tầng Cross-Attention và là nhánh thị trường trong Gated Fusion. Nhờ chuẩn hóa đầu vào theo tập huấn luyện và attention theo thời gian, biểu diễn đầu ra có cùng thang đo giữa các mã cổ phiếu, thuận lợi cho việc dùng chung một mô hình trên toàn bộ danh mục 30 mã cổ phiếu nghiên cứu.
 
 \section{Nhánh truy xuất và mã hóa tin tức tài chính}
 
-\subsection{Truy vấn và truy xuất tài liệu theo thời điểm}
+\subsection{Truy xuất tại thời điểm dự báo và lựa chọn top-k}
 
-\subsection{Truy xuất hỗn hợp BM25 và Dense Retrieval}
+Với mỗi cặp mã cổ phiếu và ngày giao dịch $t$, hệ thống truy xuất mô tả ở Mục~3.4 trả về tập $K$ tài liệu $D_t=\{d_1,\ldots,d_K\}$ có thứ hạng cao nhất từ truy xuất hỗn hợp BM25 và Dense. Mỗi tài liệu đã được mã hóa sẵn thành vector FinBERT $e_j\in\mathbb{R}^{D}$ với $D=768$, chuẩn hóa theo chuẩn $L_2$. Tập tài liệu đi kèm vectơ mặt nạ $m\in\{0,1\}^{K}$; tài liệu hợp lệ có $m_j=1$. Nếu một mẫu không có tài liệu hợp lệ, ngữ cảnh tin tức được đặt bằng vector không và mô hình vẫn hoạt động dựa trên nhánh thị trường.
 
-\subsection{Mã hóa tài liệu bằng FinBERT}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{extract.png}
+    \caption{Truy xuất và mã hóa tin tức tài chính}
+    \label{fig:extraction}
+\end{figure}
 
-\subsection{Tổng hợp biểu diễn tin tức}
+\subsection{Ánh xạ biểu diễn FinBERT sang không gian đặc trưng chung}
+
+Ba thành phần của mỗi tài liệu (tiêu đề, nội dung, mã cổ phiếu) đã được kết hợp trong quá trình tạo tài liệu; mô hình FinBERT được giữ cố định tham số (đóng băng) và chỉ dùng để suy luận. Để giảm chiều từ $768$ xuống $2H$ và tạo không gian biểu diễn chung với trạng thái thị trường, mỗi embedding tài liệu được biến đổi qua một lớp chiếu:
+
+\[
+\tilde e_j = \operatorname{Dropout}\left(\operatorname{ReLU}\left(W_n e_j + b_n\right)\right),
+\qquad W_n\in\mathbb{R}^{2H\times 768},\ b_n\in\mathbb{R}^{2H}
+\]
+
+Các vector $\{\tilde e_j\}_{j=1}^{K}$ tạo thành một chuỗi ngắn mà phần tử thứ $j$ biểu diễn tài liệu thứ $j$. Thứ tự này không mang ý nghĩa thời gian tuyệt đối mà phản ánh thứ hạng truy xuất. Mặt nạ (mask) được dùng để loại các vị trí không hợp lệ khỏi phép attention.
+
+\subsection{Tổng hợp ngữ cảnh tin tức}
+
+Việc tổng hợp ngữ cảnh không phụ thuộc vào một phép lấy trung bình cố định. Thay vào đó, biểu diễn thị trường $h^{M}_t$ tương tác trực tiếp với các vector tài liệu qua Cross-Attention ở mục tiếp theo để tạo ra ngữ cảnh $c_t$ phụ thuộc vào trạng thái thị trường hiện tại. Nhờ vậy, cùng một tập tài liệu có thể được khai thác khác nhau tùy vào bối cảnh giá và biến động tại thời điểm dự báo.
 
 \section{Cơ chế hợp nhất đặc trưng}
 
 \subsection{Cross-Attention giữa thị trường và tin tức}
 
+Gọi $q_t=h^{M}_t\in\mathbb{R}^{2H}$ là truy vấn duy nhất, và $K_t=\left[\tilde e_1;\ldots;\tilde e_K\right]\in\mathbb{R}^{K\times 2H}$ là ma trận key/value của các tài liệu. Với $dt=2H/h_{\text{heads}}$ là chiều mỗi head, mỗi head tính:
+
+\[
+\operatorname{head}_i = \operatorname{softmax}\left(
+\frac{(q_t W_i^Q)(K_t W_i^K)^{\top}}{\sqrt{dt}} + M_t
+\right)(K_t W_i^V)
+\]
+
+Trong đó $W_i^Q,W_i^K,W_i^V$ là các ma trận trọng số học được và $M_t$ là ma trận mặt nạ có giá trị $-\infty$ tại các vị trí tài liệu không hợp lệ. Các head được nối lại và chiếu tuyến tính:
+
+\[
+c_t = \operatorname{Concat}\left(\operatorname{head}_1,\ldots,\operatorname{head}_{h_{\text{heads}}}\right)W^O
+\]
+
+Trong phần triển khai, batch có nhiều mẫu được xử lý song song; các mẫu không có tài liệu hợp lệ nhận $c_t=\mathbf{0}$. Cấu hình E08 sử dụng $8$ head attention của Cross-Attention; các mô hình nhỏ hơn có thể dùng $4$ head. Tầng này cho phép mô hình so sánh trạng thái thị trường với từng tài liệu và chọn lọc thông tin ngữ nghĩa thay vì kết hợp mọi tài liệu như nhau.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{crossattention.png}
+    \caption{Cơ chế Cross-Attention giữa trạng thái thị trường và tin tức}
+    \label{fig:crossattention}
+\end{figure}
+
 \subsection{Gated Fusion}
 
-\subsection{So sánh với Feature Concatenation}
+Sau Cross-Attention, hai vector $h^{M}_t$ và $c_t$ được hợp nhất bằng một cổng học được:
+
+\[
+g_t = \sigma\left(W_g\left[h^{M}_t;c_t\right]+b_g\right)\in(0,1)^{2H}
+\]
+
+\[
+h_t = g_t\odot h^{M}_t + (1-g_t)\odot c_t
+\]
+
+Cổng $g_t$ được tính theo từng chiều và điều chỉnh mức đóng góp động của thị trường và tin tức. Khi tin tức không đáng tin cậy hoặc không có tài liệu hợp lệ, mô hình có thể giữ lại gần như toàn bộ thông tin từ $h^{M}_t$; khi ngữ cảnh tin tức cung cấp tín hiệu bổ sung, mô hình tăng trọng số cho $c_t$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{gatedfusion.png}
+    \caption{Cơ chế Gated Fusion}
+    \label{fig:gatedfusion}
+\end{figure}
+
+\subsection{So sánh khái niệm với Feature Concatenation}
+
+Mô hình đối chứng E07 sử dụng Feature Concatenation: vector tin tức được chiếu về cùng kích thước rồi nối trực tiếp với $h^{M}_t$:
+
+\[
+h_t^{\text{concat}}=\left[h^{M}_t;\tilde h_t^{\text{news}}\right]\in\mathbb{R}^{4H}
+\]
+
+và hai nhánh đầu ra dự báo nhận đầu vào $4H$ chiều. Khác với RA-DT-LSTM, phép nối không tạo ra tương tác trực tiếp giữa trạng thái thị trường và từng tài liệu: mô hình phải tự học cách kết hợp hai phần trong các lớp tuyến tính sau. So sánh thực nghiệm giữa E07 và E08 được trình bày trong Chương 6; lưu ý hai mô hình không phải là một cặp so sánh đối chứng chặt chẽ vì cấu hình hyperparameter được tối ưu khác nhau.
 
 \section{Nhánh dự báo đa nhiệm}
 
-\subsection{Regression Head}
+\subsection{Nhánh hồi quy (Regression Head)}
 
-\subsection{Classification Head}
+Nhánh hồi quy gồm một lớp tuyến tính ánh xạ $h_t$ tới lợi suất chuẩn hóa:
+
+\[
+\hat r_{t+1}^{z} = W_r h_t + b_r,\qquad W_r\in\mathbb{R}^{1\times 2H}
+\]
+
+Trong huấn luyện, mục tiêu là lợi suất logarit chuẩn hóa theo thống kê của tập huấn luyện: $r_{t+1}^{z}=(r_{t+1}-\mu_r)/\sigma_r$. Khi dự báo, đầu ra được biến đổi nghịch $\hat r_{t+1}=\hat r_{t+1}^{z}\sigma_r+\mu_r$ để tính các chỉ số trên thang lợi suất thực tế.
+
+\subsection{Nhánh phân loại (Classification Head)}
+
+Nhánh phân loại cũng là một lớp tuyến tính tạo ra logit cho xác suất giá tăng:
+
+\[
+z_{t+1}=W_c h_t+b_c,\qquad \hat y_{t+1}=\sigma(z_{t+1})
+\]
+
+Nhãn mục tiêu $y_{t+1}\in\{0,1\}$ được xác định bởi dấu của lợi suất thực tế. Đầu ra xác suất được dùng để tính các chỉ số phân loại và xếp hạng cổ phiếu trong mô phỏng giao dịch.
 
 \subsection{Hàm mất mát kết hợp}
 
+Hai nhánh được tối ưu đồng thời bằng hàm mất mát:
+
+\[
+\mathcal{L} = \mathcal{L}_{\text{Huber}}\left(\hat r_{t+1}^{z},r_{t+1}^{z}\right)
++ \lambda\cdot\mathcal{L}_{\text{BCE}}\left(z_{t+1},y_{t+1}\right)
+\]
+
+Trong đó $\mathcal{L}_{\text{Huber}}$ là hàm Huber (mặc định $\delta=1$) trên lợi suất chuẩn hóa, giúp giảm ảnh hưởng của các giá trị ngoại lai (outliers); $\mathcal{L}_{\text{BCE}}$ là binary cross-entropy với logit; $\lambda$ là trọng số cân bằng hai nhiệm vụ, mặc định $\lambda=1$. Việc dùng chung $h_t$ cho cả hai nhánh đầu ra cho phép chia sẻ gradient giữa nhiệm vụ hồi quy và phân loại. Đây là điểm khác biệt cốt lõi so với việc huấn luyện hai mô hình độc lập.
+
 \section{Tổng kết chương}
+
+Chương này đã mô tả kiến trúc RA-DT-LSTM từ đầu vào đến đầu ra: bộ mã hóa thị trường Attention-BiLSTM, nhánh truy xuất -- mã hóa tin tức FinBERT, cơ chế Cross-Attention với mặt nạ tài liệu, Gated Fusion và hai nhánh đầu ra dự báo đa nhiệm. Các phương trình được viết bám sát phần triển khai trong \texttt{src/models/ra\_dt\_lstm.py} và \texttt{src/models/attention.py}. Chương 5 tiếp tục trình bày cách các thành phần này được triển khai thành chương trình và thí nghiệm.

@@ -1,61 +1,255 @@
 \chapter{THỰC NGHIỆM VÀ KẾT QUẢ}
 
+Chương này trình bày cấu hình thực nghiệm, kết quả và thảo luận. Thiết kế thực nghiệm và định nghĩa các chỉ số đánh giá được trình bày tương ứng tại Mục 3.6 và Mục 3.7; chương này không lặp lại các định nghĩa đó.
+
 \section{Thiết lập thực nghiệm}
 
-\subsection{Bộ dữ liệu và phân chia thời gian}
+\subsection{Mẫu đánh giá chung và phân chia thời gian}
 
-\subsection{Mẫu tin tức chung và kiểm soát cutoff}
+Tập dữ liệu cuối cùng gồm 30 mã cổ phiếu Hoa Kỳ thuộc 7 nhóm ngành (Công nghệ, Tài chính, Y tế, Tiêu dùng, Năng lượng, Công nghiệp, Truyền thông), 8 đặc trưng thị trường và 195.216 bài báo tài chính. Dữ liệu được chia theo thời gian: huấn luyện 2010--2018 (66.977 cửa sổ), validation 2019--2020 (15.120 cửa sổ) và kiểm thử 2021--2023 (22.469 cửa sổ, 751 phiên giao dịch). Mỗi mẫu dùng cửa sổ 60 phiên để dự báo lợi suất và hướng biến động của phiên kế tiếp.
 
-\subsection{Cấu hình huấn luyện và seed}
+Tất cả các mô hình E01--E08 được đánh giá trên cùng một tập kiểm thử gồm 22.469 mẫu của 30 mã cổ phiếu. Với E07/E08, tỷ lệ mẫu có tài liệu hợp lệ đạt 100\% trên tập kiểm thử, do đó kích thước mẫu đánh giá bằng đúng 22.469; ở tập huấn luyện, tỷ lệ này đạt 97,35\%. Việc dùng chung mẫu kiểm thử cho phép so sánh trực tiếp giữa mô hình chỉ dùng dữ liệu giá và mô hình có truy xuất tin tức.
 
-\subsection{Chỉ số đánh giá và kiểm định thống kê}
+\subsection{Quy trình kiểm soát cutoff}
 
-\section{Các mô hình cơ sở}
+Mỗi truy vấn sử dụng cutoff là thời điểm 16:00 múi giờ miền Đông Hoa Kỳ của ngày giao dịch cần dự báo. Tài liệu chỉ được đưa vào tập ứng viên nếu thời điểm công bố theo múi giờ này không vượt quá cutoff. Kiểm tra trên tệp kết quả truy xuất cho 100 phiên của NVDA với ba phương thức BM25, Dense và Hybrid cho thấy không có vi phạm cutoff nào. Thứ tự ngày trong tập kiểm thử cũng được kiểm tra để bảo đảm không có cửa sổ nào chứa thông tin của phiên tương lai.
 
-\subsection{Random Walk và ARIMA}
+\subsection{Cấu hình huấn luyện}
+
+Các mô hình mạng được huấn luyện trên 5 seed (13, 42, 7, 21, 99) với cùng quy trình: AdamW, giới hạn ngưỡng gradient (gradient clipping) theo chuẩn $L_2$ ở 1,0, tối đa 25 epoch, dừng sớm sau 5 epoch không cải thiện validation loss và khôi phục trọng số tốt nhất. Mô hình cơ sở E01--E06 dùng cấu hình mặc định: hidden 64, 2 tầng, dropout 0,2, learning rate $10^{-3}$, weight decay $10^{-4}$, batch size 256. E07 dùng cùng bộ mã hóa Attention-BiLSTM và phép nối đặc trưng với ba biến thể truy xuất BM25, Dense, Hybrid. E08 dùng cấu hình được chọn từ tìm kiếm siêu tham số trên validation: hidden 96, 1 tầng, dropout 0,2, 8 head attention của Cross-Attention, learning rate $1{,}136\times10^{-3}$, weight decay $5{,}717\times10^{-3}$, batch size 128, $\lambda=1$, top-$K=5$. Mô hình Attention-BiLSTM với cửa sổ 120 phiên (E06-w120) được chạy thêm để kiểm tra độ nhạy của độ dài cửa sổ.
+
+\subsection{Tổng hợp và kiểm định thống kê}
+
+Với mỗi mô hình, các chỉ số được tính trên từng seed rồi tổng hợp thành trung bình và độ lệch chuẩn. Khoảng tin cậy 95\% của RMSE được ước lượng bằng block bootstrap (kích thước khối 5 phiên giao dịch, 2.000 lần lặp). Để so sánh hai mô hình trên cùng 5 seed, nghiên cứu dùng paired $t$-test trên chênh lệch theo seed; do số seed nhỏ ($n=5$), kết quả kiểm định chủ yếu mang tính bổ trợ và được diễn giải thận trọng. Bảng 6.1 và Bảng 6.2 tóm tắt kết quả của các mô hình cơ sở.
+
+\section{Cấu hình các mô hình cơ sở}
+
+\subsection{Random Walk}
+
+Mô hình Random Walk dự báo lợi suất bằng 0 cho mọi mẫu và xác suất tăng bằng 0,5. Đây là mốc chuẩn để kiểm tra liệu mô hình học máy có cung cấp thông tin vượt quá giả định bước đi ngẫu nhiên (Random Walk) hay không.
+
+\subsection{ARIMA}
+
+ARIMA$(1,1,0)$ được ước lượng trên log giá đóng cửa của từng mã cổ phiếu và cập nhật theo từng bước thời gian để dự báo lợi suất một phiên tiếp theo. Mô hình được đánh giá trên cùng các cửa sổ kiểm thử với các mô hình khác.
 
 \subsection{XGBoost}
 
-\subsection{LSTM và BiLSTM}
+XGBoost nhận đặc trưng tóm tắt của cửa sổ 60 phiên: giá trị cuối, trung bình và độ lệch chuẩn của 8 đặc trưng (24 đặc trưng). Cấu hình gồm 300 cây, độ sâu tối đa 4, learning rate 0,05, subsample 0,8, colsample 0,8. Dự báo lợi suất được dùng trực tiếp; hướng biến động được suy ra từ dấu của lợi suất dự báo.
 
-\subsection{Attention-BiLSTM}
+\subsection{LSTM, BiLSTM và Attention-BiLSTM}
+
+Ba mô hình mạng nhận cùng đầu vào $60\times 8$ và cùng hai đầu ra hồi quy -- phân loại. LSTM (E04) lấy trạng thái ẩn cuối cùng của mạng một chiều; BiLSTM (E05) nối trạng thái ẩn cuối của hai chiều; Attention-BiLSTM (E06) tổng hợp toàn bộ chuỗi trạng thái ẩn hai chiều bằng attention pooling. Cả ba dùng hidden 64, 2 tầng, dropout 0,2 và cùng quy trình huấn luyện.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\noindent
+\begin{tabularx}{\textwidth}{lZZZZZZ}
+\toprule
+\textbf{Mô hình} & \textbf{RMSE} & \textbf{MAE} & \textbf{DirAcc} & \textbf{IC} & \textbf{Sharpe} & \textbf{LSCum} \\
+\midrule
+Random Walk & 0.02069 & 0.01449 & 0.4862 & -- & 0.0950 & $-2.16\%$ \\
+ARIMA & 0.02074 & 0.01455 & 0.4987 & 0.0112 & 0.4692 & $23.23\%$ \\
+XGBoost & 0.02086 & 0.01459 & 0.5065 & 0.0050 & $-0.1112$ & $-8.99\%$ \\
+LSTM & 0.02075 & 0.01453 & 0.5045 & 0.0085 & 0.2974 & $13.11\%$ \\
+BiLSTM & 0.02074 & 0.01453 & 0.5075 & 0.0098 & 0.3807 & $17.59\%$ \\
+Attention-BiLSTM & 0.02069 & 0.01448 & 0.5143 & 0.0044 & 0.5421 & $33.48\%$ \\
+\bottomrule
+\end{tabularx}
+\par}
+\vspace{2pt}
+\noindent{\footnotesize Bảng 6.1: Kết quả trung bình 5 seed của các mô hình cơ sở trên tập kiểm thử 2021--2023. LS: chiến lược long-short mô phỏng.}
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\noindent
+\begin{tabularx}{\textwidth}{lZZZZZZ}
+\toprule
+\textbf{Mô hình} & \textbf{Acc} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{MCC} & \textbf{ROC-AUC} \\
+\midrule
+Random Walk & 0.4862 & 0.0000 & 0.0000 & 0.0000 & 0.0000 & 0.5000 \\
+ARIMA & 0.4987 & 0.5129 & 0.4823 & 0.4971 & $-0.0017$ & 0.4992 \\
+XGBoost & 0.5065 & 0.5157 & 0.6481 & 0.5744 & 0.0051 & 0.5025 \\
+LSTM & 0.5049 & 0.5132 & 0.7058 & 0.5932 & $-0.0016$ & 0.5001 \\
+BiLSTM & 0.5067 & 0.5139 & 0.7365 & 0.6050 & 0.0003 & 0.4997 \\
+Attention-BiLSTM & 0.5139 & 0.5139 & 0.9947 & 0.6777 & 0.0054 & 0.5106 \\
+\bottomrule
+\end{tabularx}
+\par}
+\vspace{2pt}
+\noindent{\footnotesize Bảng 6.2: Chỉ số phân loại trung bình 5 seed của các mô hình cơ sở (Acc: Accuracy, Prec: Precision, Rec: Recall).}
 
 \section{Kết quả dự báo từ dữ liệu giá}
 
 \subsection{Hiệu quả hồi quy lợi suất}
 
+Bảng 6.1 cho thấy RMSE của các mô hình rất gần nhau, dao động từ 0,02069 đến 0,02086. Random Walk đạt RMSE 0,02069; Attention-BiLSTM đạt 0,02069 (± $2\times10^{-6}$) nhờ attention pooling, nhưng mức cải thiện so với Random Walk chỉ khoảng $7\times10^{-6}$ tuyệt đối. Các mô hình LSTM và BiLSTM có RMSE lần lượt 0,02075 và 0,02074; ARIMA đạt 0,02074; XGBoost kém nhất với 0,02086.
+
+Về MAE, Attention-BiLSTM đạt 0,01448, thấp nhất trong nhóm; LSTM/BiLSTM và ARIMA ở mức 0,01453--0,01455. Về Direction Accuracy, Attention-BiLSTM đạt 0,5143, cao hơn Random Walk (0,4862) và các mô hình khác (0,4987--0,5075). Hệ số tương quan xếp hạng IC có giá trị dương tại ARIMA (0,0112), BiLSTM (0,0098) và Attention-BiLSTM (0,0044); các giá trị này đều rất nhỏ so với biến động lợi suất thực tế. Nhìn chung, các mô hình hồi quy chỉ cải thiện không đáng kể so với mốc ngẫu nhiên; khoảng tin cậy bootstrap của RMSE cũng chồng lấn đáng kể giữa các mô hình.
+
+Khi tăng độ dài cửa sổ từ 60 lên 120 phiên, Attention-BiLSTM có RMSE 0,02071, MAE 0,01450, DirAcc 0,5140, MCC 0,0016 và LS Sharpe $-0,010$; tức là không cải thiện so với cửa sổ 60. Cửa sổ ngắn hơn phù hợp hơn với dữ liệu tài chính tần suất ngày trong thí nghiệm này.
+
 \subsection{Hiệu quả phân loại xu hướng}
 
+Kết quả phân loại trong Bảng 6.2 cho thấy các chỉ số đều ở sát mức ngẫu nhiên. MCC lớn nhất thuộc về Attention-BiLSTM (0,0054), kế đến là XGBoost (0,0051); ROC-AUC dao động từ 0,4992 (ARIMA) đến 0,5106 (Attention-BiLSTM). Accuracy cao nhất là 0,5139 nhưng chênh lệch so với tỷ lệ phân bố lớp gốc trong dữ liệu rất nhỏ.
+
+Đáng chú ý, các mô hình mạng có Precision khoảng 0,514 trong khi Recall tăng rất cao: LSTM 0,706, BiLSTM 0,737 và Attention-BiLSTM 0,995. Điều này cho thấy mô hình có xu hướng dự báo lớp ``tăng'' cho gần như toàn bộ mẫu do lớp dương chiếm ưu thế trong dữ liệu; F1 cao (0,678 với Attention-BiLSTM) chủ yếu phản ánh xu hướng dự báo theo lớp đa số chứ không phải khả năng phân biệt hai lớp. MCC và ROC-AUC gần 0/0,5 xác nhận kết luận này.
+
 \subsection{So sánh với đường cơ sở}
+
+Các mô hình học máy không vượt trội rõ rệt so với Random Walk về RMSE. Attention-BiLSTM có mức cải thiện nhỏ về RMSE, MAE, Direction Accuracy và LS Sharpe so với LSTM/BiLSTM cùng họ; điều này cho thấy attention pooling trên các trạng thái ẩn BiLSTM là thành phần có lợi thế nhẹ so với chỉ lấy trạng thái cuối. Tuy nhiên, mức cải thiện tuyệt đối rất nhỏ và các mốc thống kê không cho thấy khác biệt rõ ràng với số seed hạn chế. Kết quả này phù hợp với thực tế rằng tín hiệu lợi suất hàng ngày của cổ phiếu có độ nhiễu cao.
 
 \section{Đánh giá thành phần truy xuất}
 
 \subsection{Chất lượng truy xuất BM25, Dense và Hybrid}
 
-\subsection{Ảnh hưởng của số lượng tài liệu top-k}
+Bảng 6.3 so sánh mô hình chỉ dùng giá (E06), các biến thể E07 nối đặc trưng tin tức (BM25, Dense, Hybrid) và E08. Cả năm mô hình được đánh giá trên cùng 22.469 mẫu kiểm thử và cùng 5 seed.
+
+{\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\noindent
+\begin{tabularx}{\textwidth}{lZZZZZZ}
+\toprule
+\textbf{Mô hình} & \textbf{RMSE} & \textbf{MAE} & \textbf{Dir} & \textbf{MCC} & \textbf{AUC} & \textbf{Sharpe} \\
+\midrule
+E06 -- Attention-BiLSTM & 0.0207 & 0.0145 & 0.5143 & 0.0054 & 0.5106 & 0.5421 \\
+E07 -- BM25 + Concat & 0.0207 & 0.0145 & 0.5141 & $-0.0006$ & 0.5092 & 0.3762 \\
+E07 -- Dense + Concat & 0.0207 & 0.0145 & 0.5143 & 0.0005 & 0.5093 & 0.3158 \\
+E07 -- Hybrid + Concat & 0.0207 & 0.0145 & 0.5137 & 0.0014 & 0.5106 & 0.5201 \\
+E08 -- RA-DT-LSTM & 0.0207 & 0.0145 & 0.5119 & 0.0053 & 0.5099 & 0.4343 \\
+\bottomrule
+\end{tabularx}
+\par}
+\vspace{2pt}
+\noindent{\footnotesize Bảng 6.3: So sánh mô hình chỉ dùng dữ liệu giá và các mô hình kết hợp tin tức (trung bình 5 seed; Dir: Direction Accuracy, AUC: ROC-AUC).}
+
+Về hồi quy, cả bốn biến thể E07 có RMSE cách E06 không quá $2\times10^{-6}$; chênh lệch nhỏ hơn nhiều lần so với độ lệch chuẩn giữa các seed và biên độ lợi suất hàng ngày. Hybrid có RMSE thấp nhất rất nhẹ (0,020684) nhưng MAE tương đương E06. Về phân loại, MCC của E07 BM25, Dense và Hybrid lần lượt là $-0,0006$, $0,0005$ và $0,0014$, không cải thiện so với E06 (0,0054). ROC-AUC của Hybrid (0,5106) bằng E06 nhưng vẫn rất thấp.
+
+Về hiệu quả giao dịch mô phỏng, E07 Hybrid đạt LS Sharpe 0,520 và lợi nhuận tích lũy 34,07\%, tương đương E06 (0,542 và 33,48\%), trong khi BM25 và Dense thấp hơn (LS Sharpe 0,376 và 0,316). Tuy nhiên, độ lệch chuẩn giữa các seed lớn (LS Sharpe của Hybrid có std 0,291) và paired $t$-test không cho thấy khác biệt có ý nghĩa thống kê.
 
 \subsection{Đóng góp của thông tin truy xuất (RQ1, RQ2)}
 
-\section{Đánh giá cơ chế hợp nhất và học đa nhiệm}
+Đối với RQ1, chênh lệch giữa E07 Hybrid và E06 trên các seed là rất nhỏ: RMSE giảm trung bình $10^{-6}$ (paired $t=-0,99$, $p=0,377$), Direction Accuracy giảm $0,0006$ ($p=0,163$), MCC giảm $0,0040$ ($p=0,507$), LS Sharpe giảm $0,022$ ($p=0,873$). Do đó giả thuyết H1 (truy xuất tin tức cải thiện hiệu quả dự báo của mô hình chỉ dùng giá) \textbf{không được ủng hộ}.
+
+Đối với RQ2, E07 Hybrid có RMSE thấp hơn rất nhẹ so với BM25 và Dense, nhưng khác biệt không có ý nghĩa thống kê (paired $t=-0,76$ và $-0,91$; $p>0,4$); Direction Accuracy của Hybrid lại thấp hơn Dense $0,0006$ ($p=0,108$). LS Sharpe của Hybrid cao hơn về trung bình nhưng độ biến động lớn và chưa đạt ý nghĩa thống kê. Giả thuyết H2 (truy xuất hỗn hợp tốt hơn từng phương thức) \textbf{không được ủng hộ} bởi dữ liệu hiện tại.
+
+\section{Đánh giá cơ chế hợp nhất đặc trưng}
 
 \subsection{Feature Concatenation và Cross-Attention + Gated Fusion (RQ3)}
 
-\subsection{Đóng góp của học đa nhiệm (RQ4)}
+So sánh E08 với E07 Hybrid trong Bảng 6.3: E08 có RMSE cao hơn $10^{-6}$ (paired $t=0,76$, $p=0,492$), MAE cao hơn $10^{-6}$ ($p=0,182$), Direction Accuracy thấp hơn $0,0017$ ($p=0,335$). E08 cải thiện MCC từ 0,0014 lên 0,0053 (chênh lệch $0,0039$, $p=0,180$), IC từ 0,0041 lên 0,0049 ($p=0,621$), nhưng LS Sharpe giảm từ 0,520 xuống 0,434 ($p=0,783$). Không có chỉ số nào đạt mức khác biệt có ý nghĩa thống kê ở mức 5\%.
 
-\subsection{Kết quả nghiên cứu loại bỏ thành phần}
+Cần lưu ý E08 không phải là một phép so sánh đối chứng chặt chẽ với E07: E08 được chọn cấu hình tối ưu trên validation với hidden 96, 1 tầng và 8 head attention, trong khi E07 dùng hidden 64, 2 tầng. Vì vậy chênh lệch quan sát phản ánh tổng hợp cả thay đổi cơ chế hợp nhất và cấu hình mô hình. Kết quả hiện có \textbf{không ủng hộ} giả thuyết H3 (Cross-Attention + Gated Fusion tốt hơn Feature Concatenation).
 
 \section{Phân tích theo điều kiện thị trường và độ bền vững}
 
-\subsection{Hiệu quả theo trạng thái thị trường và mức biến động (RQ5)}
+\subsection{Hiệu quả theo trạng thái thị trường và mức biến động (RQ4)}
 
-\subsection{Ổn định qua seed và nhóm ngành}
+Chế độ thị trường được xác định từ thông tin quá khứ: xu hướng dựa trên trung bình 20 phiên của chỉ số thị trường so với trung vị tập huấn luyện (bull/bear); mức biến động dựa trên độ lệch chuẩn 20 phiên của lợi suất thị trường so với trung vị tập huấn luyện (high/low). Bảng 6.4 tóm tắt kết quả của E06, E07 Hybrid và E08.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\noindent
+\begin{tabularx}{\textwidth}{llZZZZ}
+\toprule
+\textbf{Mô hình} & \textbf{Chế độ} & \textbf{RMSE} & \textbf{MCC} & \textbf{IC} & \textbf{Sharpe} \\
+\midrule
+E06 & Bear & 0.02163 & 0.0024 & 0.0175 & 0.7292 \\
+E06 & Bull & 0.01966 & 0.0049 & $-0.0090$ & 0.3100 \\
+E06 & High Vol & 0.02182 & 0.0072 & 0.0044 & 0.4625 \\
+E06 & Low Vol & 0.01707 & $-0.0030$ & 0.0045 & 0.8549 \\
+E07-Hybrid & Bear & 0.02163 & $-0.0022$ & 0.0196 & 0.7659 \\
+E07-Hybrid & Bull & 0.01966 & 0.0034 & $-0.0118$ & 0.2277 \\
+E07-Hybrid & High Vol & 0.02182 & 0.0012 & 0.0053 & 0.4602 \\
+E07-Hybrid & Low Vol & 0.01707 & 0.0028 & 0.0010 & 0.7634 \\
+E08 & Bear & 0.02163 & 0.0052 & 0.0108 & 0.1394 \\
+E08 & Bull & 0.01966 & 0.0054 & $-0.0011$ & 0.7626 \\
+E08 & High Vol & 0.02182 & 0.0052 & 0.0049 & 0.3392 \\
+E08 & Low Vol & 0.01707 & 0.0081 & 0.0049 & 0.8208 \\
+\bottomrule
+\end{tabularx}
+\par}
+\vspace{2pt}
+\noindent{\footnotesize Bảng 6.4: Kết quả theo chế độ xu hướng (Bear/Bull) và biến động (High/Low Vol), trung bình 5 seed.}
+
+Có thể thấy RMSE chịu ảnh hưởng chủ yếu bởi mức biến động: ở nhóm Low Vol, RMSE khoảng 0,01707 so với khoảng 0,02182 ở High Vol; khác biệt giữa các mô hình trong cùng chế độ là không đáng kể. Về phân loại, E08 có MCC cao hơn E06 trong chế độ Bull (0,0054 so với 0,0049) và Low Vol (0,0081 so với $-0,0030$), nhưng thấp hơn ở một số chế độ và mức cải thiện vẫn rất nhỏ. Về giao dịch, E06 có LS Sharpe cao hơn E08 trong chế độ Bear (0,729 so với 0,139), trong khi E08 cao hơn rõ hơn trong chế độ Bull (0,763 so với 0,310). Sự đảo chiều theo chế độ cho thấy hiệu quả tương đối của thông tin truy xuất phụ thuộc vào trạng thái thị trường, nhưng bằng chứng còn yếu và không nhất quán. Giả thuyết H4 chỉ được \textbf{ủng hộ một phần}.
+
+\subsection{Ổn định qua seed}
+
+Độ ổn định qua 5 seed khá tốt đối với các chỉ số hồi quy: độ lệch chuẩn RMSE của E06 là $2\times10^{-6}$, của E08 là $4\times10^{-6}$; hầu hết các mô hình có std RMSE dưới $7\times10^{-5}$. Ngược lại, các chỉ số phân loại và giao dịch biến động mạnh hơn: với E08, độ lệch chuẩn Recall là 0,178, F1 là 0,055 và LS Sharpe là 0,444; điều này cho thấy ngưỡng quyết định lớp và lợi nhuận mô phỏng nhạy cảm với seed khởi tạo.
 
 \subsection{Hiệu quả giao dịch mô phỏng}
+
+Bảng 6.5 trình bày các chỉ số giao dịch mô phỏng long-short theo điểm dự báo lợi suất (phân vị 0,3), chưa trừ chi phí giao dịch.
+
+{\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\noindent
+\begin{tabularx}{\textwidth}{lZZZZZ}
+\toprule
+\textbf{Mô hình} & \textbf{AnnRet} & \textbf{Sharpe} & \textbf{$t$-stat} & \textbf{CumRet} & \textbf{MaxDD} \\
+\midrule
+Random Walk & 2.37\% & 0.0950 & 0.164 & $-2.16\%$ & $-35.85\%$ \\
+ARIMA & 8.75\% & 0.4692 & 0.810 & 23.23\% & $-25.93\%$ \\
+XGBoost & $-1.98\%$ & $-0.1112$ & $-0.192$ & $-8.99\%$ & $-27.35\%$ \\
+LSTM & 5.60\% & 0.2974 & 0.513 & 13.11\% & $-25.55\%$ \\
+BiLSTM & 7.14\% & 0.3807 & 0.657 & 17.59\% & $-27.23\%$ \\
+Attention-BiLSTM & 11.95\% & 0.5421 & 0.936 & 33.48\% & $-31.09\%$ \\
+E07 -- Hybrid & 11.75\% & 0.5201 & 0.898 & 34.07\% & $-28.45\%$ \\
+E08 -- RA-DT-LSTM & 10.10\% & 0.4343 & 0.750 & 29.80\% & $-30.92\%$ \\
+\bottomrule
+\end{tabularx}
+\par}
+\vspace{2pt}
+\noindent{\footnotesize Bảng 6.5: Hiệu quả giao dịch mô phỏng trung bình 5 seed, chưa trừ chi phí giao dịch.}
+
+Attention-BiLSTM và E07 Hybrid có lợi suất quy năm (annualized return) và Sharpe cao nhất (khoảng 12\%/năm, Sharpe 0,52--0,54), nhưng thống kê $t$ của lợi nhuận hằng ngày chỉ khoảng 0,9 và độ biến động giữa các seed lớn; không có mô hình nào đạt ý nghĩa thống kê rõ ràng so với điểm ngẫu nhiên. E08 có kết quả giao dịch thấp hơn E06/E07 Hybrid. Do chưa mô hình hóa chi phí giao dịch, trượt giá và hạn chế bán khống, các con số này chỉ mang tính tham khảo.
+
+\section{Đánh giá đóng góp của từng đặc trưng giá}
+
+Để kiểm tra đóng góp của từng đặc trưng đầu vào, thí nghiệm feature ablation (E05\_feature\_ablation) huấn luyện lại mô hình BiLSTM (E05) trên 9 biến thể: đầy đủ 8 đặc trưng (full) và 8 biến thể bỏ một đặc trưng (no\_logret, no\_rsi, no\_macd, no\_sma10\_ratio, no\_sma20\_ratio, no\_vol20, no\_vol\_change, no\_volume\_z20). Mỗi biến thể được chạy trên cùng 5 seed và cùng tập kiểm thử 22.469 mẫu; cấu hình huấn luyện giữ nguyên như BiLSTM cơ sở. Bảng 6.6 trình bày kết quả trung bình 5 seed.
+
+{\scriptsize
+\renewcommand{\arraystretch}{1.2}
+\noindent
+\begin{tabularx}{\textwidth}{lZZZZZZZ}
+\toprule
+\textbf{Biến thể} & \textbf{RMSE} & \textbf{$\Delta$RMSE ($\times10^{-5}$)} & \textbf{DirAcc} & \textbf{MCC} & \textbf{$\Delta$MCC} & \textbf{IC} & \textbf{Sharpe} \\
+\midrule
+full & 0.020744 & 0.00 & 0.5075 & 0.0003 & 0.0000 & 0.0098 & 0.3807 \\
+no\_logret & 0.020710 & $-3.37$ & 0.5090 & 0.0068 & $+0.0065$ & 0.0088 & 0.3235 \\
+no\_rsi & 0.020736 & $-0.82$ & 0.5092 & 0.0050 & $+0.0046$ & 0.0104 & 0.4379 \\
+no\_macd & 0.020743 & $-0.08$ & 0.5069 & 0.0018 & $+0.0015$ & 0.0095 & 0.2825 \\
+no\_sma10\_ratio & 0.020730 & $-1.43$ & 0.5072 & $-0.0001$ & $-0.0004$ & 0.0035 & 0.1241 \\
+no\_sma20\_ratio & 0.020736 & $-0.81$ & 0.5086 & 0.0021 & $+0.0018$ & 0.0088 & 0.2768 \\
+no\_vol20 & 0.020713 & $-3.14$ & 0.5112 & 0.0049 & $+0.0045$ & 0.0085 & 0.2154 \\
+no\_vol\_change & 0.020705 & $-3.91$ & 0.5113 & 0.0073 & $+0.0069$ & 0.0127 & 0.4328 \\
+no\_volume\_z20 & 0.020744 & $-0.03$ & 0.5043 & $-0.0012$ & $-0.0016$ & 0.0047 & 0.0937 \\
+\bottomrule
+\end{tabularx}
+\par}
+\vspace{2pt}
+\noindent{\footnotesize Bảng 6.6: Kết quả feature ablation của BiLSTM trên 8 đặc trưng giá, trung bình 5 seed. $\Delta$ là chênh lệch so với biến thể full.}
+
+Kết quả cho thấy không có đặc trưng nào thể hiện đóng góp rõ rệt. Về RMSE, các biến thể dao động rất hẹp từ 0,020705 đến 0,020744; việc bỏ bất kỳ đặc trưng nào cũng làm RMSE giảm nhẹ (từ gần 0 đến $3,9\times10^{-5}$) so với full, trong đó mức giảm lớn nhất ở no\_vol\_change ($3,9\times10^{-5}$, paired $t$-test $p=0,045$). Tuy nhiên, sau hiệu chỉnh Holm cho 8 so sánh không còn khác biệt RMSE nào đạt ngưỡng 5\%, và độ lệch chuẩn giữa các seed của full ($3,6\times10^{-5}$) tương đương biên độ chênh lệch. Vì vậy dữ liệu không ủng hộ việc mô hình đầy đủ có RMSE tốt hơn các biến thể bỏ đặc trưng.
+
+Về phân loại và tương quan xếp hạng, Direction Accuracy của các biến thể nằm trong khoảng 0,5043--0,5113 so với 0,5075 của full. Bỏ vol\_change, vol20, rsi hoặc logret cho Direction Accuracy và MCC nhỉnh hơn full (chênh lệch từ $+0,0015$ đến $+0,0038$); ngược lại, bỏ volume\_z20 làm giảm rõ nhất hai chỉ số này ($-0,0031$ và $-0,0016$). Ở mức từng so sánh, MCC của no\_vol\_change ($p=0,035$), no\_vol20 ($p=0,019$) và no\_rsi ($p=0,005$) cao hơn full có ý nghĩa thống kê chưa hiệu chỉnh; sau hiệu chỉnh Holm, chỉ khác biệt của no\_rsi còn lại ($p=0,043$). Do MCC của tất cả biến thể đều nằm sát 0 (từ $-0,0012$ đến $0,0073$), khác biệt thống kê này không tạo ra khả năng phân loại thực chất.
+
+Về IC và hiệu quả giao dịch, hai biến thể bỏ sma10\_ratio và volume\_z20 có mức suy giảm lớn nhất: IC giảm lần lượt $0,0062$ và $0,0051$ (còn 0,0035 và 0,0047), LS Sharpe giảm còn 0,124 và 0,094 so với 0,381 của full. Tuy nhiên, paired $t$-test chỉ đạt ngưỡng chưa hiệu chỉnh cho IC ($p=0,024$ và $p=0,045$), không còn ý nghĩa sau Holm, và độ lệch chuẩn LS Sharpe giữa các seed của hai biến thể này rất lớn (0,33 và 0,30). Ngược lại, bỏ rsi hoặc vol\_change cho LS Sharpe nhỉnh hơn nhẹ (0,438 và 0,433) và IC của no\_vol\_change cao nhất (0,0127).
+
+Tóm lại, feature ablation cho thấy các đặc trưng giá có đóng góp yếu và không ổn định ở mức từng mẫu; bỏ một đặc trưng đôi khi cải thiện nhẹ RMSE hoặc chỉ số phân loại, trong khi việc bỏ sma10\_ratio hoặc volume\_z20 có xu hướng làm suy giảm IC và lợi nhuận mô phỏng. Kết quả này nhất quán với nhận định rằng tín hiệu dự báo lợi suất ngày tiếp theo rất nhiễu, đồng thời lưu ý rằng thí nghiệm chỉ xét bỏ từng đặc trưng riêng lẻ trên 5 seed, chưa xét tổ hợp nhiều đặc trưng.
 
 \section{Thảo luận}
 
 \subsection{Diễn giải kết quả}
 
-\subsection{Hạn chế của thực nghiệm}
+Kết quả thực nghiệm cho thấy bức tranh nhất quán: tín hiệu dự báo lợi suất ngày tiếp theo rất yếu và bị chi phối bởi nhiễu. Trong nhóm mô hình chỉ dùng giá, Attention-BiLSTM cải thiện nhẹ RMSE, MAE, Direction Accuracy so với LSTM/BiLSTM và các mô hình thống kê, nhưng mức cải thiện rất nhỏ về mặt tuyệt đối. Feature ablation trên 8 đặc trưng giá cũng không xác định được đặc trưng nào có đóng góp rõ rệt; chênh lệch RMSE giữa full và các biến thể dưới $4\times10^{-5}$ và không ổn định sau hiệu chỉnh Holm. Việc bổ sung tin tức qua truy xuất BM25/Dense/Hybrid (E07) hoặc qua Cross-Attention và Gated Fusion (E08) không tạo ra cải thiện có ý nghĩa thống kê trên các chỉ số chính.
+
+Có một số nguyên nhân khả dĩ. Thứ nhất, tín hiệu trong tin tức tài chính có thể đã bị phản ánh sớm vào giá hoặc quá nhiễu so với biến động lợi suất hàng ngày. Thứ hai, FinBERT được giữ cố định tham số (đóng băng) và embedding tài liệu được tổng hợp cố định, chưa được tinh chỉnh cho bài toán dự báo lợi suất. Thứ ba, mô hình phân loại bị mất cân bằng lớp và chưa dùng trọng số lớp hoặc hiệu chỉnh ngưỡng, dẫn đến Recall rất cao nhưng MCC/ROC-AUC gần mức ngẫu nhiên. Thứ tư, số lượng tài liệu top-$K=5$ và cutoff thực tế có thể chỉ cung cấp ngữ cảnh hạn chế. Cuối cùng, độ biến động giữa các seed của các chỉ số giao dịch và F1 cho thấy kết quả trên tập kiểm thử vẫn chưa đủ ổn định để khẳng định lợi thế của kiến trúc phức tạp hơn.
+
+\subsection{Hạn chế của thiết kế thực nghiệm}
+
+Các hạn chế chính gồm: (i) E07 và E08 không phải cặp so sánh đối chứng chặt chẽ về hyperparameter; (ii) FinBERT được giữ cố định tham số (đóng băng) và top-$K=5$ cố định; (iii) kiểm định thống kê dựa trên 5 seed và paired $t$-test có lực kiểm định thống kê còn hạn chế; (iv) mô phỏng giao dịch chưa tính chi phí giao dịch, trượt giá và giới hạn vị thế; (v) danh mục cổ phiếu nghiên cứu giới hạn ở 30 mã, có thể gây thiên lệch chọn mẫu; (vi) thí nghiệm feature ablation chỉ xét việc bỏ từng đặc trưng riêng lẻ trên 5 seed, chưa đánh giá tổ hợp nhiều đặc trưng; các thí nghiệm đánh giá đóng góp thành phần (ablation study) của E08, độ nhạy top-$K$ và phân tích theo nhóm ngành chưa được thực hiện.
 
 \section{Tổng kết chương}
+
+Chương này đã trình bày kết quả của các mô hình cơ sở E01--E06, các biến thể truy xuất E07, kiến trúc đề xuất E08, đánh giá đóng góp đặc trưng giá và phân tích theo chế độ thị trường. Kết quả chính cho thấy Attention-BiLSTM là mô hình cơ sở tốt nhất với mức cải thiện nhỏ, trong khi việc tích hợp truy xuất tin tức và cơ chế hợp nhất chưa tạo ra cải thiện có ý nghĩa thống kê. Các câu hỏi RQ1--RQ3 không được ủng hộ bởi dữ liệu hiện tại và RQ4 chỉ được ủng hộ một phần. Chương 7 tổng kết các đóng góp, hạn chế và hướng phát triển tiếp theo.

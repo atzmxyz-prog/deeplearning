@@ -1,33 +1,76 @@
 \chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
 
+Chương này tổng kết các kết quả đã trình bày ở Chương 6, đối chiếu với mục tiêu và câu hỏi nghiên cứu ở Chương 1, đồng thời nêu các hạn chế và hướng phát triển.
+
 \section{Kết luận}
 
 \subsection{Tóm tắt nghiên cứu}
 
+Nghiên cứu đã xây dựng và đánh giá mô hình Retrieval-Augmented Dual-Task LSTM (RA-DT-LSTM) cho bài toán dự báo lợi suất và hướng biến động giá cổ phiếu Hoa Kỳ trong ngắn hạn. Hệ thống được phát triển từ đầu theo hướng module hóa, bao gồm: pipeline dữ liệu cho 30 mã cổ phiếu với 8 đặc trưng kỹ thuật; kho truy xuất 195.216 bài báo tài chính FNSPID bằng BM25, Dense Retrieval (FinBERT) và truy xuất hỗn hợp có kiểm soát cutoff 16:00 theo múi giờ miền Đông Hoa Kỳ; bộ mã hóa thị trường Attention-BiLSTM; cơ chế Cross-Attention và Gated Fusion; hai nhánh đầu ra dự báo đa nhiệm cùng hàm mất mát kết hợp Huber -- BCE.
+
+Nghiên cứu đã triển khai và chạy chuỗi thực nghiệm E01--E08 trên cùng 5 seed, cùng tập kiểm thử 2021--2023 gồm 22.469 cửa sổ, kèm phân tích theo chế độ thị trường và mô phỏng giao dịch long-short. Toàn bộ dự đoán, chỉ số, cấu hình và checkpoint được lưu trữ để bảo đảm khả năng tái lập.
+
 \subsection{Kết quả chính}
+
+Các kết quả chính có thể tóm tắt như sau:
+
+\begin{itemize}
+  \item Trong nhóm mô hình chỉ sử dụng dữ liệu giá, Attention-BiLSTM (E06) đạt RMSE $0{,}02069$, MAE $0{,}01448$, Direction Accuracy $0{,}5143$ và LS Sharpe $0{,}542$; đây là mô hình có chỉ số hồi quy và mô phỏng giao dịch tốt nhất trong các mô hình cơ sở, nhưng mức cải thiện so với Random Walk và LSTM/BiLSTM rất nhỏ.
+  \item Các mô hình phân loại đều có MCC rất thấp (tối đa $0{,}0054$) và ROC-AUC gần $0{,}5$; F1 của các mô hình mạng cao chủ yếu do xu hướng dự báo lớp đa số (Recall gần 1, Precision khoảng 0,514).
+  \item Feature ablation trên 8 đặc trưng giá (9 biến thể $\times$ 5 seed) không xác định được đặc trưng nào có đóng góp rõ rệt: chênh lệch RMSE so với full chỉ từ 0 đến $3{,}9\times10^{-5}$; bỏ vol\_change, rsi hoặc vol20 nhỉnh hơn nhẹ về DirAcc/MCC, còn bỏ sma10\_ratio hoặc volume\_z20 làm IC và Sharpe giảm mạnh hơn về trung bình nhưng không còn ổn định sau hiệu chỉnh Holm.
+  \item Việc tích hợp tin tức qua truy xuất BM25, Dense và Hybrid (E07) không cải thiện có ý nghĩa so với E06; chênh lệch RMSE dưới $2\times10^{-6}$ và không đạt ý nghĩa thống kê ở paired $t$-test trên 5 seed.
+  \item Kiến trúc đầy đủ RA-DT-LSTM (E08) với Cross-Attention, Gated Fusion và học đa nhiệm có RMSE $0{,}020685 \pm 4\times10^{-6}$, MCC $0{,}0053$ và LS Sharpe $0{,}434$; không có chỉ số nào cải thiện có ý nghĩa thống kê so với E07 Hybrid.
+  \item Hiệu quả giao dịch mô phỏng có lợi suất quy năm (annualized return) và Sharpe khá nhưng thống kê $t$ dưới 1, độ biến động giữa các seed lớn và chưa trừ chi phí giao dịch, nên chưa thể khẳng định lợi thế giao dịch.
+  \item Phân tích theo chế độ thị trường cho thấy RMSE phụ thuộc mạnh vào mức biến động (khoảng $0{,}017$ ở Low Vol so với $0{,}022$ ở High Vol); hiệu quả tương đối của E06 và E08 đảo chiều giữa chế độ Bear và Bull.
+\end{itemize}
 
 \subsection{Trả lời các câu hỏi nghiên cứu}
 
-\section{Đóng góp của nghiên cứu}
+\begin{itemize}
+  \item \textbf{RQ1 (đóng góp của truy xuất):} Dữ liệu thực nghiệm \textbf{không ủng hộ} giả thuyết H1; việc tích hợp tin tức qua truy xuất không cải thiện đáng kể hiệu quả dự báo so với mô hình chỉ dùng dữ liệu giá.
+  \item \textbf{RQ2 (truy xuất hỗn hợp):} Chưa có bằng chứng Hybrid vượt trội có ý nghĩa thống kê so với BM25 hoặc Dense; giả thuyết H2 \textbf{không được ủng hộ}.
+  \item \textbf{RQ3 (cơ chế hợp nhất):} Cross-Attention + Gated Fusion của E08 không cải thiện có ý nghĩa so với Feature Concatenation của E07; giả thuyết H3 \textbf{không được ủng hộ} trong phạm vi dữ liệu hiện có.
+  \item \textbf{RQ4 (điều kiện thị trường):} Giả thuyết H4 chỉ được \textbf{ủng hộ một phần}: kết quả thay đổi theo chế độ thị trường và mức biến động, nhưng xu hướng không nhất quán và mức độ tác động nhỏ.
+\end{itemize}
 
-\subsection{Đóng góp về mô hình}
+\section{Đóng góp đạt được của nghiên cứu}
+
+\subsection{Đóng góp về kiến trúc mô hình}
+
+Nghiên cứu đã thiết kế và triển khai hoàn chỉnh kiến trúc RA-DT-LSTM kết hợp Attention-BiLSTM, biểu diễn tài liệu FinBERT, Cross-Attention có mặt nạ tài liệu, Gated Fusion và hai nhánh đầu ra dự báo đa nhiệm. Mã nguồn được tổ chức thành các module độc lập, cho phép cấu hình lại số tầng, kích thước ẩn, số head attention và hàm mất mát. Đây là nền tảng kỹ thuật có thể tái sử dụng cho các nghiên cứu tiếp theo về fusion số -- văn bản trong dự báo chuỗi thời gian.
 
 \subsection{Đóng góp về phương pháp truy xuất và tích hợp}
 
-\subsection{Đóng góp về thực nghiệm}
+Nghiên cứu đã xây dựng kho truy xuất tin tức tài chính tại thời điểm dự báo (point-in-time retrieval) cho 30 mã cổ phiếu với 195.216 tài liệu, kết hợp BM25, Dense Retrieval bằng FinBERT và Reciprocal Rank Fusion. Quy trình chuẩn hóa múi giờ, quy tắc gán ngày giao dịch theo cutoff 16:00 và kiểm tra rò rỉ thời gian được triển khai xuyên suốt từ tiền xử lý đến đánh giá. Tập dữ liệu, manifest băm và các tệp truy xuất được lưu trữ có hệ thống, tạo điều kiện tái lập và mở rộng danh mục cổ phiếu nghiên cứu.
 
-\section{Hạn chế}
+\subsection{Đóng góp về quy trình đánh giá thực nghiệm}
 
-\subsection{Hạn chế về dữ liệu}
+Nghiên cứu đã xây dựng quy trình đánh giá thống nhất cho chuỗi thí nghiệm E01--E08 trên cùng tập kiểm thử, cùng 5 seed và cùng bộ chỉ số gồm hồi quy, phân loại, tương quan xếp hạng, giao dịch mô phỏng và phân tích theo chế độ thị trường. Việc lưu đầy đủ dự đoán, chỉ số và checkpoint cho phép kiểm tra lại các kết luận, kể cả các kết quả không ủng hộ giả thuyết. Đóng góp thực nghiệm quan trọng là bằng chứng định lượng rằng thông tin tin tức được truy xuất tại thời điểm dự báo (point-in-time retrieval), với cách biểu diễn và cơ chế hợp nhất hiện tại, chưa tạo ra cải thiện rõ rệt trên tín hiệu lợi suất ngày tiếp theo.
 
-\subsection{Hạn chế về mô hình và tính toán}
+\section{Hạn chế của nghiên cứu}
 
-\subsection{Hạn chế về phạm vi đánh giá}
+\subsection{Hạn chế về dữ liệu và phạm vi thị trường}
+
+Nghiên cứu chỉ sử dụng 30 mã cổ phiếu Hoa Kỳ trong giai đoạn 2010--2023, chưa bao gồm doanh nghiệp đã hủy niêm yết hoặc thị trường ngoài Hoa Kỳ. Nguồn thông tin bên ngoài chỉ gồm tin tức FNSPID, không bao gồm hồ sơ công bố doanh nghiệp, báo cáo tài chính hay dữ liệu vĩ mô. Độ phủ tin tức không đều theo mã và giai đoạn; một số bài báo chỉ có tiêu đề hoặc trùng lặp nội dung. Ngoài ra, mô phỏng giao dịch chưa trừ chi phí giao dịch, trượt giá và ràng buộc thanh khoản.
+
+\subsection{Hạn chế về mô hình và tài nguyên tính toán}
+
+FinBERT được giữ cố định tham số (đóng băng) và chỉ dùng để tạo embedding, chưa được tinh chỉnh hoặc huấn luyện contrastive cho miền tài chính. Số lượng tài liệu top-$K=5$ là cố định; các biến thể $K=3,10$ chưa được đánh giá. Thí nghiệm feature ablation đã chạy đủ 5 seed cho 8 biến thể bỏ một đặc trưng, nhưng mới dừng ở bỏ từng đặc trưng riêng lẻ và chưa đánh giá tổ hợp nhiều đặc trưng; các thí nghiệm đánh giá đóng góp thành phần (ablation study) của E08 và học đơn nhiệm chưa được thực hiện. Mô hình phân loại chưa xử lý mất cân bằng lớp bằng trọng số hoặc hiệu chỉnh ngưỡng, dẫn đến xu hướng dự báo lớp đa số.
+
+\subsection{Hạn chế về khả năng tổng quát hóa}
+
+Kết quả chỉ được đánh giá trên một tập kiểm thử giai đoạn 2021--2023 của 30 mã cổ phiếu; chưa có phân tích theo nhóm ngành, thị trường quốc tế hoặc các giai đoạn khủng hoảng khác. Các kiểm định thống kê chủ yếu dựa trên paired $t$-test với 5 seed nên lực kiểm định thống kê còn hạn chế. Do mức độ tác động quan sát được rất nhỏ, kết luận hiện tại chỉ áp dụng cho phạm vi dữ liệu và cấu hình đã thử nghiệm.
 
 \section{Hướng phát triển}
 
 \subsection{Mở rộng nguồn dữ liệu và thông tin tài chính}
 
+Các hướng mở rộng gồm: mở rộng danh mục cổ phiếu nghiên cứu lên 500 mã đã chuẩn bị dữ liệu; bổ sung hồ sơ công bố doanh nghiệp, biên bản họp, báo cáo phân tích và dữ liệu kinh tế vĩ mô; kết hợp nhiều nguồn tin và nhiều ngôn ngữ; xử lý thông tin trong ngày (intraday) và dữ liệu tần suất cao hơn. Việc làm sạch và kiểm định độ phủ tin tức theo từng mã cũng cần được tự động hóa hơn.
+
 \subsection{Cải tiến kiến trúc và cơ chế truy xuất}
 
+Có thể tinh chỉnh FinBERT hoặc dùng mô hình embedding được huấn luyện contrastive trên cặp tin tức -- biến động giá; thêm bộ xếp hạng lại (reranker) và cơ chế chọn top-$K$ thích ứng theo độ tin cậy của tài liệu; bổ sung temporal encoding hoặc trọng số suy giảm theo thời gian cho tài liệu; cải tiến loss với trọng số lớp, focal loss hoặc hiệu chỉnh ngưỡng; thử nghiệm các nhánh dự báo xác suất và mô hình attention thưa để giảm nhiễu. Ngoài ra có thể khai thác mô hình ngôn ngữ lớn cho trích xuất sự kiện hoặc giải thích dự báo trong hướng RAG sinh nội dung.
+
 \subsection{Mở rộng đánh giá và ứng dụng thực tế}
+
+Cần mở rộng feature ablation cho các tổ hợp đặc trưng, thực hiện các thí nghiệm đánh giá đóng góp thành phần (ablation study) và học đơn nhiệm, đánh giá độ nhạy top-$K$ và độ dài cửa sổ, thực hiện thêm kiểm định Diebold--Mariano và hiệu chỉnh Holm, mô phỏng giao dịch có chi phí và hạn chế thực tế, phân tích theo ngành và theo giai đoạn thị trường. Cuối cùng, đánh giá trên thị trường khác, dữ liệu ngoài mẫu mới và các khung thời gian dự báo dài hơn sẽ giúp xác định rõ hơn giá trị thực tiễn của kiến trúc đề xuất.

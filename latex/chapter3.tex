@@ -2,7 +2,7 @@
 
 \section{Tổng quan phương pháp nghiên cứu}
 
-Nghiên cứu xây dựng mô hình \textbf{RA-DT-LSTM (Retrieval-Augmented Dual-Task LSTM)} nhằm dự báo biến động giá cổ phiếu trong ngắn hạn thông qua việc kết hợp dữ liệu thị trường lịch sử và thông tin từ các bản tin tài chính. Phương pháp nghiên cứu được xây dựng dựa trên ba thành phần chính: mô hình hóa chuỗi thời gian bằng mạng LSTM, khai thác thông tin ngữ nghĩa từ tài liệu tài chính thông qua cơ chế Retrieval-Augmented Generation (RAG), và học đa nhiệm nhằm đồng thời giải quyết bài toán dự báo giá trị lợi suất và phân loại xu hướng thị trường.
+Nghiên cứu xây dựng mô hình \textbf{RA-DT-LSTM} nhằm dự báo biến động giá cổ phiếu trong ngắn hạn thông qua việc kết hợp dữ liệu thị trường lịch sử và thông tin từ các bản tin tài chính. Phương pháp nghiên cứu được xây dựng dựa trên ba thành phần chính: mô hình hóa chuỗi thời gian bằng mạng Attention-BiLSTM, khai thác thông tin ngữ nghĩa từ tài liệu tài chính thông qua cơ chế Retrieval-Augmented Generation (RAG), và học đa nhiệm nhằm đồng thời giải quyết bài toán dự báo giá trị lợi suất và phân loại xu hướng thị trường.
 
 Dữ liệu thị trường phản ánh diễn biến định lượng của cổ phiếu thông qua các thuộc tính như giá mở cửa, giá cao nhất, giá thấp nhất, giá đóng cửa và khối lượng giao dịch. Trong khi đó, các bản tin tài chính cung cấp thông tin định tính liên quan đến doanh nghiệp, ngành kinh tế và những sự kiện có khả năng ảnh hưởng đến giá cổ phiếu. Việc kết hợp hai nguồn dữ liệu này cho phép mô hình khai thác đồng thời đặc điểm biến động trong quá khứ và bối cảnh thông tin tại thời điểm dự báo.
 
@@ -10,13 +10,13 @@ Kiến trúc RA-DT-LSTM được tổ chức thành năm giai đoạn chính:
 
 \begin{enumerate}
   \item Thu thập và tiền xử lý dữ liệu thị trường cùng dữ liệu tin tức tài chính.
-  \item Xây dựng biểu diễn chuỗi thời gian bằng bộ mã hóa LSTM.
+  \item Xây dựng biểu diễn chuỗi thời gian bằng bộ mã hóa Attention-BiLSTM.
   \item Xây dựng cơ sở tri thức tin tức và thực hiện truy xuất tài liệu theo cơ chế kết hợp BM25 và tìm kiếm ngữ nghĩa.
   \item Kết hợp biểu diễn thị trường với biểu diễn tin tức thông qua Cross-Attention và Gated Fusion.
   \item Sử dụng hai nhánh đầu ra để thực hiện dự báo lợi suất và phân loại xu hướng giá cổ phiếu.
 \end{enumerate}
 
-Mục tiêu của kiến trúc là tận dụng khả năng học phụ thuộc theo thời gian của LSTM, khả năng khai thác thông tin ngữ nghĩa của mô hình ngôn ngữ tài chính và khả năng học đồng thời nhiều nhiệm vụ của kiến trúc đa nhiệm.
+Mục tiêu của kiến trúc là tận dụng khả năng học phụ thuộc theo thời gian của Attention-BiLSTM, khả năng khai thác thông tin ngữ nghĩa của mô hình ngôn ngữ tài chính và khả năng học đồng thời nhiều nhiệm vụ của kiến trúc đa nhiệm.
 
 \section{Thu thập dữ liệu}
 
@@ -54,7 +54,7 @@ Hai nguồn dữ liệu được liên kết thông qua mã cổ phiếu và th�
 Quá trình liên kết được biểu diễn như sau:
 
 \[
-D_t = \left(X_t, N_t\right)
+S_t = \left(X_t, N_t\right)
 \]
 
 Trong đó:
@@ -62,7 +62,7 @@ Trong đó:
 \begin{itemize}
   \item $X_t$ là dữ liệu thị trường tại thời điểm $t$.
   \item $N_t$ là tập hợp bản tin tài chính liên quan đến cổ phiếu tại thời điểm $t$.
-  \item $D_t$ là tập dữ liệu kết hợp được sử dụng trong quá trình xây dựng mẫu huấn luyện.
+  \item $S_t$ là mẫu dữ liệu kết hợp được sử dụng trong quá trình xây dựng tập huấn luyện.
 \end{itemize}
 
 Việc liên kết dữ liệu được thực hiện theo nguyên tắc thời gian nhằm bảo đảm thông tin được sử dụng trong dự báo thực sự có thể quan sát được tại thời điểm đó.
@@ -151,11 +151,11 @@ Giá trị MACD được chuẩn hóa nhằm giảm sự khác biệt về thang
 
 \[
 Volatility_{20,t} =
-\sqrt{\frac{1}{20}\sum_{i=0}^{19}
+\sqrt{\frac{1}{20-1}\sum_{i=0}^{19}
 (r_{t-i}-\bar r_t)^2}
 \]
 
-Trong đó $\bar r_t$ là lợi suất trung bình trong cửa sổ 20 phiên tương ứng. \textbf{Thay đổi logarit khối lượng giao dịch} được tính bằng:
+Trong đó $\bar r_t$ là lợi suất trung bình trong cửa sổ 20 phiên tương ứng. Công thức sử dụng độ lệch chuẩn mẫu (chia cho $20-1$), thống nhất với công thức Rolling Volatility tổng quát ở Mục 2.1.2. \textbf{Thay đổi logarit khối lượng giao dịch} được tính bằng:
 
 \[
 VolumeChange_t =
@@ -188,7 +188,7 @@ Dữ liệu thị trường sau khi xử lý được tổ chức thành các c�
 Giả sử:
 
 \begin{itemize}
-  \item $T$ là thời điểm dự báo.
+  \item $t$ là thời điểm dự báo.
   \item $L$ là độ dài chuỗi đầu vào.
   \item $F$ là số lượng đặc trưng thị trường.
 \end{itemize}
@@ -196,12 +196,12 @@ Giả sử:
 Đầu vào của mô hình được biểu diễn dưới dạng ma trận:
 
 \[
-X_T =
+X_t =
 \begin{bmatrix}
-x_{T-L+1} \\
-x_{T-L+2} \\
+x_{t-L+1} \\
+x_{t-L+2} \\
 \vdots \\
-x_T
+x_t
 \end{bmatrix}
 \in \mathbb{R}^{L\times F}
 \]
@@ -209,98 +209,94 @@ x_T
 Trong đó mỗi hàng biểu diễn vector đặc trưng của một ngày giao dịch. Mục tiêu dự báo là lợi suất của ngày giao dịch tiếp theo:
 
 \[
-y_T^{reg} = \ln\left(\frac{C_{T+1}}{C_T}\right)
+r_{t+1} = \ln\left(\frac{C_{t+1}}{C_t}\right)
 \]
 
 Nhãn phân loại xu hướng được xác định như sau:
 
 \[
-y_T^{cls} =
+y_{t+1} =
 \begin{cases}
-1, & \text{nếu } y_T^{reg}>0 \\
-0, & \text{nếu } y_T^{reg}\leq 0
+1, & \text{nếu } r_{t+1}>0 \\
+0, & \text{nếu } r_{t+1}\leq 0
 \end{cases}
 \]
 
 Như vậy, mỗi mẫu dữ liệu bao gồm chuỗi đặc trưng thị trường trong $L$ phiên gần nhất, thông tin tin tức tương ứng và hai nhãn mục tiêu cho nhiệm vụ hồi quy và phân loại.
 
-\section{Kiến trúc mô hình RA-DT-LSTM}
+\section{Phương pháp truy xuất tin tức tài chính}
 
-\subsection{Tổng quan kiến trúc}
+\subsection{Tiền xử lý và biểu diễn tài liệu}
 
-Kiến trúc RA-DT-LSTM kết hợp hai nhánh thông tin đầu vào: dữ liệu thị trường lịch sử và dữ liệu tin tức tài chính được truy xuất từ cơ sở tri thức. Nhánh thị trường sử dụng LSTM để mã hóa chuỗi đặc trưng thành biểu diễn trạng thái thị trường. Nhánh tin tức sử dụng FinBERT và hệ thống truy xuất kết hợp để tạo ra tập biểu diễn ngữ nghĩa từ những tài liệu liên quan. Hai loại biểu diễn được đưa vào tầng Cross-Attention để xác định mức độ liên quan giữa trạng thái thị trường và thông tin tin tức. Sau đó, Gated Fusion được sử dụng để kết hợp hai nguồn thông tin trước khi chuyển đến các tầng dự báo đa nhiệm.
+Mỗi bản tin tài chính từ FNSPID được chuẩn hóa theo mã cổ phiếu, thời điểm công bố, tiêu đề và nội dung. Các bản tin chỉ có tiêu đề vẫn được giữ lại. Nội dung văn bản được giới hạn tối đa 4.000 ký tự và gắn kèm siêu dữ liệu gồm mã cổ phiếu, thời điểm công bố theo múi giờ miền Đông Hoa Kỳ và nguồn tin. Tập tài liệu sau khi chuẩn hóa được lưu trữ để xây dựng các chỉ mục truy xuất.
 
-\subsection{Bộ mã hóa dữ liệu thị trường bằng LSTM}
+\subsection{Truy vấn và kiểm soát thời điểm}
 
-Dữ liệu thị trường được đưa vào mô hình dưới dạng chuỗi thời gian:
-
-\[
-X_T \in \mathbb{R}^{L\times F}
-\]
-
-Trong đó $L$ là độ dài chuỗi đầu vào và $F$ là số lượng đặc trưng. LSTM được sử dụng để học các mối quan hệ phụ thuộc theo thời gian trong chuỗi dữ liệu. Tại mỗi bước thời gian $t$, trạng thái của LSTM được cập nhật thông qua các cổng điều khiển.
-
-\textbf{A. Forget Gate -- Cổng quên}
+Với mỗi mã cổ phiếu và ngày giao dịch $t$, truy vấn được xây dựng từ mã hoặc tên doanh nghiệp và ngữ cảnh cần tìm kiếm. Một tài liệu $d$ chỉ hợp lệ tại thời điểm dự báo nếu:
 
 \[
-f_t = \sigma(W_f[h_{t-1},x_t]+b_f)
+t_{\text{available}}(d)\leq t_{\text{prediction}}
 \]
 
-\textbf{B. Input Gate -- Cổng đầu vào}
+Dấu thời gian bài viết được chuyển sang múi giờ miền Đông Hoa Kỳ. Bài viết công bố trước 16:00 của ngày giao dịch $d$ được gán cho ngày $d$; bài viết sau 16:00, vào cuối tuần hoặc ngày lễ được gán cho ngày giao dịch kế tiếp. Bộ lọc thời gian được áp dụng trước bước xếp hạng và lựa chọn tài liệu cuối cùng, nhằm ngăn rò rỉ thông tin tương lai.
+
+\subsection{Truy xuất BM25}
+
+Truy xuất BM25 xây dựng chỉ mục từ khóa cho từng mã cổ phiếu và xếp hạng tài liệu theo mức độ trùng khớp với truy vấn. Cấu hình sử dụng tham số $k_1=1.5$ và $b=0.75$. Ứng viên được lọc theo điều kiện thời điểm trước khi trả về danh sách xếp hạng.
+
+\subsection{Truy xuất Dense}
+
+Truy xuất Dense sử dụng biểu diễn vector của tài liệu và truy vấn để xếp hạng theo độ tương đồng ngữ nghĩa (độ tương đồng Cosine). Các vector tài liệu được tạo từ mô hình ngôn ngữ tài chính (FinBERT), cho phép tìm kiếm theo nội dung ngữ nghĩa thay vì chỉ dựa trên từ khóa. Điều kiện thời điểm cũng được kiểm tra trước khi lựa chọn kết quả.
+
+\subsection{Truy xuất hỗn hợp}
+
+Truy xuất hỗn hợp kết hợp thứ hạng của BM25 và Dense Retrieval bằng phép hợp nhất thứ hạng nghịch đảo (Reciprocal Rank Fusion -- RRF):
 
 \[
-i_t = \sigma(W_i[h_{t-1},x_t]+b_i)
+s(d)=(1-\alpha)\frac{1}{k+r_{\text{BM25}}(d)}
++\alpha\frac{1}{k+r_{\text{dense}}(d)}
 \]
 
-\textbf{C. Candidate Cell State -- Trạng thái ứng viên}
+Trong đó $r_{\text{BM25}}(d)$ và $r_{\text{dense}}(d)$ là thứ hạng của tài liệu $d$ trong hai danh sách, $k=60$ và $\alpha=0.5$ theo cấu hình thực nghiệm. Hệ thống lấy tập ứng viên rộng hơn (bằng bội số của $k$), áp dụng bộ lọc thời gian và trả về $K$ tài liệu có điểm cao nhất (mặc định $K=5$).
 
-\[
-\widetilde{C}_t = \tanh(W_C[h_{t-1},x_t]+b_C)
-\]
+\section{Khái quát thiết kế mô hình RA-DT-LSTM}
 
-\textbf{D. Cell State -- Trạng thái bộ nhớ}
+Mô hình RA-DT-LSTM kết hợp hai nhánh thông tin đầu vào: dữ liệu thị trường lịch sử và dữ liệu tin tức tài chính được truy xuất từ kho tài liệu. Nhánh thị trường sử dụng bộ mã hóa Attention-BiLSTM để chuyển chuỗi đặc trưng thành biểu diễn trạng thái thị trường. Nhánh tin tức sử dụng Retrieval Module để lựa chọn tài liệu theo thời điểm, sau đó mã hóa bằng FinBERT để tạo tập biểu diễn ngữ nghĩa.
 
-\[
-C_t = f_t\odot C_{t-1}
-+i_t\odot\widetilde{C}_t
-\]
+Hai loại biểu diễn được đưa vào tầng Cross-Attention để mô hình học mức độ liên quan giữa trạng thái thị trường và nội dung tin tức. Sau đó, Gated Fusion kết hợp hai nguồn thông tin trước khi chuyển tới hai nhánh dự báo đa nhiệm: hồi quy lợi suất và phân loại xu hướng giá. Chi tiết kiến trúc, chiều dữ liệu, các phương trình và hàm mất mát được trình bày trong Chương 4.
 
-\textbf{E. Output Gate -- Cổng đầu ra}
+\section{Thiết kế thực nghiệm}
 
-\[
-o_t = \sigma(W_o[h_{t-1},x_t]+b_o)
-\]
+\subsection{Dữ liệu, phân chia thời gian và kiểm soát rò rỉ}
 
-\textbf{F. Hidden State -- Trạng thái ẩn}
+Nghiên cứu sử dụng dữ liệu của 30 mã cổ phiếu niêm yết tại Hoa Kỳ thuộc nhiều nhóm ngành khác nhau, kết hợp giá và khối lượng giao dịch từ FNSPID với tin tức tài chính liên quan. Chuỗi đầu vào có độ dài $L=60$ phiên giao dịch; tại mỗi ngày $t$, mô hình dự báo lợi suất và hướng biến động của phiên $t+1$.
 
-\[
-h_t = o_t\odot\tanh(C_t)
-\]
+Dữ liệu được chia theo trình tự thời gian: tập huấn luyện giai đoạn 2010--2018, tập validation giai đoạn 2019--2020 và tập kiểm thử giai đoạn 2021--2023. Các cửa sổ vắt qua ranh giới giữa các tập bị loại bỏ; tham số chuẩn hóa chỉ được ước lượng trên tập huấn luyện. Tập kiểm thử không được sử dụng để lựa chọn mô hình, siêu tham số hay ngưỡng phân loại.
 
-Trong đó:
+Để bảo đảm so sánh công bằng giữa các mô hình có và không sử dụng tin tức, nghiên cứu xây dựng một mẫu tin tức chung gồm các cặp mã cổ phiếu--ngày có tin tức hợp lệ theo bộ lọc thời điểm. Các mô hình sử dụng tin tức được đánh giá trên mẫu chung này; mô hình chỉ dùng dữ liệu giá được đánh giá trên cả mẫu đầy đủ và mẫu tin tức chung.
+
+\subsection{Các mô hình và thí nghiệm}
+
+Chuỗi thí nghiệm E01--E08 được thiết kế để trả lời các câu hỏi nghiên cứu:
 
 \begin{itemize}
-  \item $x_t$ là vector đặc trưng tại bước thời gian $t$.
-  \item $h_t$ là trạng thái ẩn.
-  \item $C_t$ là trạng thái bộ nhớ.
-  \item $\sigma$ là hàm sigmoid.
-  \item $\odot$ biểu thị phép nhân từng phần tử.
-  \item $W$ và $b$ là các tham số có thể học của mô hình.
+  \item \textbf{E01 -- Random Walk:} dự báo lợi suất bằng 0 và xác suất tăng bằng 0,5.
+  \item \textbf{E02 -- ARIMA:} ARIMA$(1,1,0)$ trên log giá đóng cửa theo từng mã cổ phiếu.
+  \item \textbf{E03 -- XGBoost:} mô hình cây tăng cường trên đặc trưng tóm tắt của cửa sổ (giá trị cuối, trung bình, độ lệch chuẩn).
+  \item \textbf{E04--E06:} các mô hình mạng mã hóa chuỗi thời gian LSTM, BiLSTM và Attention-BiLSTM chỉ sử dụng dữ liệu giá.
+  \item \textbf{E07:} kết hợp truy xuất tin tức và nối đặc trưng (Feature Concatenation), so sánh BM25, Dense và Hybrid.
+  \item \textbf{E08 -- RA-DT-LSTM:} kiến trúc đề xuất với truy xuất Hybrid, Cross-Attention, Gated Fusion và học đa nhiệm.
 \end{itemize}
 
-Sau khi xử lý toàn bộ chuỗi đầu vào, trạng thái ẩn cuối cùng được sử dụng làm biểu diễn thị trường:
+\subsection{Quy trình đánh giá}
 
-\[
-H_T^{market} = h_T
-\]
-
-Biểu diễn này chứa thông tin về các đặc điểm biến động giá và khối lượng giao dịch trong cửa sổ thời gian đầu vào.
+Mỗi thí nghiệm được huấn luyện và đánh giá với năm seed cố định (13, 42, 7, 21, 99); kết quả được báo cáo bằng trung bình và độ lệch chuẩn qua các seed. Các mô hình được so sánh trên cùng tập kiểm thử với quy trình tiền xử lý và mẫu đánh giá thống nhất. Ngoài các chỉ số hồi quy, phân loại và truy xuất, quy trình đánh giá dùng block bootstrap cho khoảng tin cậy RMSE và kiểm định theo cặp qua các seed. Chi tiết kết quả và phân tích được trình bày trong Chương 6.
 
 \section{Các chỉ số đánh giá}
 
 \subsection{Đánh giá nhiệm vụ hồi quy}
 
-Nhiệm vụ hồi quy được đánh giá bằng ba chỉ số chính: MAE, MSE và RMSE.
+Nhiệm vụ hồi quy được đánh giá bằng các chỉ số MAE, MSE, RMSE và Direction Accuracy.
 
 \textbf{Mean Absolute Error (MAE):}
 
@@ -334,9 +330,18 @@ RMSE =
 
 RMSE có cùng đơn vị với biến mục tiêu và được sử dụng để đánh giá mức độ sai lệch của giá trị dự báo.
 
+\textbf{Direction Accuracy:}
+
+\[
+DA = \frac{1}{N}\sum_{i=1}^{N}
+\mathbf{1}\left[\operatorname{sign}(\hat r_i)=\operatorname{sign}(r_i)\right]
+\]
+
+Direction Accuracy đo tỷ lệ dự báo đúng chiều biến động của lợi suất, trong đó $\mathbf{1}[\cdot]$ là hàm chỉ thị. Chỉ số này bổ sung góc nhìn về khả năng xác định xu hướng tăng hoặc giảm.
+
 \subsection{Đánh giá nhiệm vụ phân loại}
 
-Nhiệm vụ phân loại được đánh giá bằng Accuracy, Precision, Recall, F1-score và ROC-AUC.
+Nhiệm vụ phân loại được đánh giá bằng Accuracy, Precision, Recall, F1-score, ROC-AUC và Matthews Correlation Coefficient (MCC).
 
 \textbf{Accuracy:}
 
@@ -391,5 +396,9 @@ MCC có giá trị trong khoảng từ $-1$ đến $1$. Giá trị gần $1$ th�
 
 \subsection{Đánh giá hiệu quả tổng thể}
 
-Hiệu quả của mô hình được đánh giá trên cả hai nhiệm vụ hồi quy và phân loại. Việc đánh giá kết hợp cho phép phân biệt giữa khả năng dự báo độ lớn biến động và khả năng xác định chính xác chiều hướng biến động của cổ phiếu. Đối với bài toán dự báo tài chính, một mô hình có sai số hồi quy thấp không nhất thiết có khả năng phân loại xu hướng tốt. Tương tự, một mô hình có độ chính xác phân loại cao không đồng nghĩa với việc dự báo chính xác độ lớn lợi suất. Do đó, kết quả thực nghiệm được trình bày riêng theo từng nhóm chỉ số, đồng thời sử dụng các kết quả ablation để phân tích đóng góp của từng thành phần kiến trúc.
+Hiệu quả của mô hình được đánh giá trên cả hai nhiệm vụ hồi quy và phân loại. Việc đánh giá kết hợp cho phép phân biệt giữa khả năng dự báo độ lớn biến động và khả năng xác định chính xác chiều hướng biến động của cổ phiếu. Đối với bài toán dự báo tài chính, một mô hình có sai số hồi quy thấp không nhất thiết có khả năng phân loại xu hướng tốt. Tương tự, một mô hình có độ chính xác phân loại cao không đồng nghĩa với việc dự báo chính xác độ lớn lợi suất. Do đó, kết quả thực nghiệm được trình bày riêng theo từng nhóm chỉ số, đồng thời phân tích theo điều kiện thị trường và hiệu quả giao dịch mô phỏng.
+
+\subsection{Đánh giá hiệu quả giao dịch mô phỏng}
+
+Để đánh giá khả năng ứng dụng thực tế, điểm dự báo lợi suất được sử dụng để xếp hạng cổ phiếu trong từng phiên và mô phỏng chiến lược long-short giữa nhóm điểm cao nhất và nhóm điểm thấp nhất (phân vị 0,3). Các chỉ số gồm lợi nhuận tích lũy, lợi nhuận năm hóa, tỷ lệ Sharpe, mức sụt giảm tối đa và thống kê $t$ của lợi nhuận hằng ngày. Một điểm số ngẫu nhiên được chạy cùng quy trình làm mốc so sánh; mô hình chỉ được xem là có lợi thế giao dịch nếu vượt qua mốc ngẫu nhiên này.
 

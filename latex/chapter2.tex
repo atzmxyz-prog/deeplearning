@@ -21,15 +21,15 @@ Chuỗi thời gian tài chính có một số đặc điểm khác biệt so v�
 Một chuỗi thời gian được xem là không dừng khi các đặc tính thống kê của nó, chẳng hạn như giá trị trung bình, phương sai hoặc hiệp phương sai, thay đổi theo thời gian. Ví dụ, giá cổ phiếu của một doanh nghiệp có thể tương đối ổn định trong một giai đoạn nhưng biến động mạnh trong giai đoạn khác. Giá cổ phiếu thường có tính không dừng, khiến việc mô hình hóa trực tiếp giá trị tuyệt đối trở nên khó khăn. Vì vậy, nhiều nghiên cứu sử dụng lợi suất hoặc các phép biến đổi dữ liệu thay thế. Lợi suất logarit giữa hai phiên giao dịch liên tiếp được xác định như sau:
 
 \[
-r_t=\ln\left(\frac{P_t}{P_{t-1}}\right)
+r_t=\ln\left(\frac{C_t}{C_{t-1}}\right)
 \]
 
 Trong đó:
 
 \begin{itemize}
   \item $r_t$: Lợi suất logarit tại thời điểm $t$.
-  \item $P_t$: Giá đóng cửa tại thời điểm $t$.
-  \item $P_{t-1}$: Giá đóng cửa của phiên trước đó.
+  \item $C_t$: Giá đóng cửa tại thời điểm $t$.
+  \item $C_{t-1}$: Giá đóng cửa của phiên trước đó.
 \end{itemize}
 
 Lợi suất logarit biểu diễn sự thay đổi giá theo tỷ lệ, thay vì giá trị tuyệt đối, và có những đặc tính thuận lợi khi phân tích chuỗi thời gian tài chính. Trong nghiên cứu này, lợi suất logarit ngày tiếp theo được lựa chọn làm biến mục tiêu chính cho bài toán hồi quy.
@@ -76,18 +76,18 @@ Giá cổ phiếu có thể phản ứng với những thông tin không đượ
   \item Sự kiện địa chính trị.
 \end{itemize}
 
-Tetlock \cite{ref3} đã nghiên cứu mối quan hệ giữa tâm lý truyền thông và hành vi thị trường chứng khoán. Nghiên cứu cho thấy mức độ bi quan trong truyền thông có liên hệ với áp lực giảm giá cổ phiếu và hiện tượng đảo chiều giá sau đó. Kết quả này cung cấp cơ sở thực nghiệm cho việc nghiên cứu tin tức tài chính như một nguồn thông tin bổ sung trong dự báo chứng khoán.
+Sự nhạy cảm của thị trường với thông tin bên ngoài được minh chứng bởi Tetlock \cite{ref3}; nội dung nghiên cứu này được phân tích chi tiết tại Mục 2.4.1. Đây là cơ sở thực nghiệm cho việc xem tin tức tài chính như một nguồn thông tin bổ sung trong dự báo chứng khoán.
 
 \subsection{Dự báo giá cổ phiếu và dự báo xu hướng}
 
 Bài toán dự báo chứng khoán có thể được xây dựng dưới dạng bài toán hồi quy hoặc phân loại.
 
-\textbf{A. Hồi quy giá cổ phiếu (Stock Price Regression)}
+\textbf{A. Hồi quy giá cổ phiếu}
 
 Hồi quy nhằm ước lượng giá trị số của cổ phiếu trong tương lai. Mục tiêu dự báo có thể biểu diễn như sau:
 
 \[
-\hat P_{t+1}=f(X_t)
+\hat C_{t+1}=f(X_t)
 \]
 
 Trong đó:
@@ -95,12 +95,12 @@ Trong đó:
 \begin{itemize}
   \item $X_t$: Dữ liệu lịch sử có sẵn tại thời điểm $t$.
   \item $f$: Hàm dự báo của mô hình.
-  \item $\hat P_{t+1}$: Giá đóng cửa dự đoán của phiên tiếp theo.
+  \item $\hat C_{t+1}$: Giá đóng cửa dự đoán của phiên tiếp theo.
 \end{itemize}
 
 Tuy nhiên, dự báo giá tuyệt đối có thể gây khó khăn khi so sánh giữa các cổ phiếu vì mỗi cổ phiếu có thang giá khác nhau.
 
-\textbf{B. Hồi quy lợi suất cổ phiếu (Stock Return Regression)}
+\textbf{B. Hồi quy lợi suất cổ phiếu}
 
 Một phương pháp thay thế là dự báo lợi suất logarit của phiên tiếp theo:
 
@@ -111,12 +111,12 @@ Một phương pháp thay thế là dự báo lợi suất logarit của phiên 
 Giá cổ phiếu dự đoán có thể được khôi phục bằng:
 
 \[
-\hat P_{t+1}=P_t\exp(\hat r_{t+1})
+\hat C_{t+1}=C_t\exp(\hat r_{t+1})
 \]
 
 Cách tiếp cận này được lựa chọn trong nghiên cứu đề xuất vì tập trung vào mức thay đổi tương đối của giá cổ phiếu thay vì giá trị tuyệt đối.
 
-\textbf{C. Phân loại xu hướng cổ phiếu (Stock Movement Classification)}
+\textbf{C. Phân loại xu hướng cổ phiếu}
 
 Bài toán phân loại nhằm dự đoán cổ phiếu sẽ tăng hay giảm trong phiên tiếp theo.
 
@@ -136,9 +136,9 @@ Mô hình phân loại ước lượng:
 P(y_{t+1}=1\mid X_t)
 \]
 
-Trong đó, $\hat p_{t+1}$ biểu diễn xác suất ước lượng cổ phiếu tăng giá.
+Trong đó, $\hat y_{t+1}$ biểu diễn xác suất ước lượng cổ phiếu tăng giá.
 
-\textbf{D. Động lực xây dựng mô hình dự báo hai nhiệm vụ (Dual-Task Forecasting)}
+\textbf{D. Động lực xây dựng mô hình dự báo hai nhiệm vụ}
 
 Hồi quy và phân loại cung cấp hai góc nhìn khác nhau về biến động cổ phiếu trong tương lai. Hồi quy ước lượng mức độ thay đổi của lợi suất, trong khi phân loại ước lượng hướng biến động. Ví dụ, hai mô hình có thể đạt độ chính xác dự báo xu hướng tương đương nhưng có sai số ước lượng lợi suất rất khác nhau. Vì vậy, kiến trúc RA-DT-LSTM được đề xuất nhằm giải quyết đồng thời hai nhiệm vụ thông qua một biểu diễn đặc trưng dùng chung và hai đầu ra dự báo riêng biệt. Cách tiếp cận này được xây dựng dưới dạng Multi-task Learning và sẽ được đánh giá bằng thực nghiệm để xác định liệu việc học đồng thời hai nhiệm vụ có cải thiện hiệu quả dự báo hay không.
 
@@ -147,7 +147,7 @@ Hồi quy và phân loại cung cấp hai góc nhìn khác nhau về biến đ�
 
 \subsection{Mạng neural hồi quy (Recurrent Neural Networks)}
 
-Recurrent Neural Network (RNN) là kiến trúc mạng nơ-ron được thiết kế để xử lý dữ liệu tuần tự. Khác với mạng nơ-ron truyền thẳng (Feedforward Neural Network), vốn xử lý các quan sát đầu vào một cách độc lập, RNN duy trì một trạng thái ẩn để lưu giữ thông tin từ những thời điểm trước đó. Với đầu vào tuần tự $x_t$, trạng thái ẩn được tính như sau:
+Recurrent Neural Network (RNN) là kiến trúc mạng nơ-ron được thiết kế để xử lý dữ liệu tuần tự. Khác với mạng nơ-ron truyền thẳng vốn xử lý các quan sát đầu vào một cách độc lập, RNN duy trì một trạng thái ẩn để lưu giữ thông tin từ những thời điểm trước đó. Với đầu vào tuần tự $x_t$, trạng thái ẩn được tính như sau:
 
 \[
 h_t=\tanh(W_xx_t+W_hh_{t-1}+b_h)
@@ -167,7 +167,7 @@ Trạng thái ẩn cung cấp biểu diễn của thông tin được tích lũy
 
 \subsection{Long Short-Term Memory}
 
-Long Short-Term Memory (LSTM) được Hochreiter và Schmidhuber \cite{ref4} giới thiệu vào năm 1997 nhằm khắc phục những hạn chế của RNN trong việc học các phụ thuộc dài hạn. LSTM bổ sung một bộ nhớ trạng thái (Cell State) cùng với các cơ chế cổng (Gating Mechanisms) để điều khiển luồng thông tin trong mạng.
+Long Short-Term Memory (LSTM) được Hochreiter và Schmidhuber \cite{ref4} giới thiệu vào năm 1997 nhằm khắc phục những hạn chế của RNN trong việc học các phụ thuộc dài hạn. LSTM bổ sung một bộ nhớ trạng thái cùng với các cơ chế cổng để điều khiển luồng thông tin trong mạng.
 
 Ba cổng chính bao gồm:
 
@@ -211,15 +211,15 @@ i_t=
 Trạng thái bộ nhớ ứng viên được tính:
 
 \[
-\tilde C_t=  
-\tanh(W_C[h_{t-1},x_t]+b_C)
+\tilde c_t=  
+\tanh(W_c[h_{t-1},x_t]+b_c)
 \]
 
 Trong đó:
 
 \begin{itemize}
   \item $i_t$: Đầu ra của cổng đầu vào.
-  \item $\tilde C_t$: Trạng thái bộ nhớ ứng viên.
+  \item $\tilde c_t$: Trạng thái bộ nhớ ứng viên.
 \end{itemize}
 
 \textbf{C. Cập nhật Cell State}
@@ -227,17 +227,17 @@ Trong đó:
 Trạng thái bộ nhớ được cập nhật dựa trên cổng quên và cổng đầu vào:
 
 \[
-C_t=  
-f_t\odot C_{t-1}  
+c_t=  
+f_t\odot c_{t-1}  
 +  
-i_t\odot\tilde C_t
+i_t\odot\tilde c_t
 \]
 
 Trong đó:
 
 \begin{itemize}
-  \item $C_t$: Trạng thái bộ nhớ mới.
-  \item $C_{t-1}$: Trạng thái bộ nhớ trước đó.
+  \item $c_t$: Trạng thái bộ nhớ mới.
+  \item $c_{t-1}$: Trạng thái bộ nhớ trước đó.
   \item $\odot$: Phép nhân từng phần tử tương ứng.
 \end{itemize}
 
@@ -255,7 +255,7 @@ o_t=
 Trạng thái ẩn được tính:
 
 \[
-h_t=o_t\odot\tanh(C_t)
+h_t=o_t\odot\tanh(c_t)
 \]
 
 Trạng thái ẩn sau đó được truyền đến các lớp tiếp theo hoặc thành phần dự báo.
@@ -275,12 +275,12 @@ Trạng thái ẩn sau đó được truyền đến các lớp tiếp theo ho�
 Trong nghiên cứu đề xuất, LSTM nhận đầu vào là chuỗi các quan sát tài chính lịch sử. Một chuỗi gồm $L$ phiên giao dịch được biểu diễn:
 
 \[
-X_t\in\mathbb{R}^{L\times d}
+X_t\in\mathbb{R}^{L\times F}
 \]
 
-Trong đó $L$ là độ dài cửa sổ quan sát và $d$ là số lượng đặc trưng số. Các đặc trưng có thể bao gồm giá, khối lượng, lợi suất và các đặc chưng như RSI, MACD, SMA. Việc lựa chọn, tính toán và chuẩn hóa bộ đặc trưng cụ thể được trình bày trong Chương 3.
+Trong đó $L$ là độ dài cửa sổ quan sát và $F$ là số lượng đặc trưng thị trường. Các đặc trưng có thể bao gồm giá, khối lượng, lợi suất và các đặc trưng như RSI, MACD, SMA. Việc lựa chọn, tính toán và chuẩn hóa bộ đặc trưng cụ thể được trình bày trong Chương 3.
 
-Fischer và Krauss \cite{ref5} đã nghiên cứu việc sử dụng LSTM để dự đoán xu hướng biến động của các cổ phiếu thuộc chỉ số S\&P 500 dựa trên dữ liệu tài chính lịch sử. Nghiên cứu này cung cấp một ứng dụng thực tế quan trọng của học chuỗi tuần tự bằng LSTM trong thị trường cổ phiếu Mỹ. Tuy nhiên, khả năng sinh lợi từ chiến lược giao dịch trong nghiên cứu phụ thuộc vào giai đoạn đánh giá. Điều này cho thấy kết quả dự báo tốt trong quá khứ không đồng nghĩa với khả năng duy trì hiệu quả trong tương lai.
+Trong các nghiên cứu thực nghiệm, LSTM thường được sử dụng để dự báo lợi suất hoặc hướng biến động từ chuỗi đặc trưng tài chính lịch sử; tổng quan các công trình tiêu biểu được trình bày tại Mục 2.5.1. Điểm chung của các mô hình này là chỉ khai thác dữ liệu số và chưa tích hợp cơ chế truy xuất tin tức theo thời điểm dự báo.
 
 \subsection{Bidirectional LSTM}
 
@@ -308,10 +308,10 @@ LSTM_b(x_t,\overleftarrow h_{t+1})
 Biểu diễn cuối cùng được tạo bằng cách nối hai trạng thái ẩn:
 
 \[
-\overrightarrow h_t;\overleftarrow h_t
+h_t^{BiLSTM}=[\overrightarrow h_t;\overleftarrow h_t]
 \]
 
-Trong đó dấu chấm phẩy biểu diễn phép nối vector (Concatenation).
+Trong đó dấu chấm phẩy biểu diễn phép nối vector (Concatenation). Với Attention-BiLSTM, các trạng thái ẩn của BiLSTM được tổng hợp bằng một lớp attention thay vì chỉ lấy trạng thái cuối cùng, cho phép mô hình gán trọng số khác nhau cho các thời điểm quan trọng trong cửa sổ lịch sử.
 
 \textbf{Ưu điểm của BiLSTM}
 
@@ -329,26 +329,18 @@ Một vấn đề quan trọng trong dự báo tài chính là tính sẵn có c
 
 \textbf{Ứng dụng trong nghiên cứu đề xuất}
 
-Kiến trúc RA-DT-LSTM xem xét BiLSTM làm bộ mã hóa dữ liệu thị trường. Mục tiêu là trích xuất biểu diễn thời gian từ các quan sát cổ phiếu lịch sử trước khi tích hợp chúng với thông tin tài chính được truy xuất. Hiệu quả của BiLSTM so với LSTM truyền thống sẽ được đánh giá thông qua các thí nghiệm so sánh mô hình.
+Kiến trúc RA-DT-LSTM sử dụng \textbf{Attention-BiLSTM} làm bộ mã hóa dữ liệu thị trường: BiLSTM học ngữ cảnh theo hai chiều, sau đó cơ chế attention tổng hợp các trạng thái ẩn thành biểu diễn thị trường trước khi tích hợp với thông tin tài chính được truy xuất. Trong các thí nghiệm, LSTM, BiLSTM và Attention-BiLSTM được khảo sát để so sánh đóng góp của từng cấu trúc mã hóa.
 
-\subsection{Các nghiên cứu hiện có về LSTM trong dự báo cổ phiếu}
+\subsection{Vị trí của họ mô hình LSTM trong nghiên cứu đề xuất}
 
-Một số nghiên cứu đã xem xét việc ứng dụng mạng nơ-ron hồi quy và Deep Learning trong dự báo tài chính.
-
-Fischer và Krauss \cite{ref5} áp dụng LSTM để dự đoán hướng biến động của các cổ phiếu thuộc chỉ số S\&P 500. Đây là tài liệu tham khảo quan trọng vì nghiên cứu được thực hiện trên thị trường cổ phiếu Mỹ và so sánh hiệu quả LSTM với các phương pháp Machine Learning khác.
-
-Thakkar và Chaudhari \cite{ref6} thực hiện một nghiên cứu tổng quan toàn diện về các mạng nơ-ron sâu trong dự báo thị trường chứng khoán, bao gồm CNN, RNN, LSTM, GRU và các kiến trúc Deep Learning khác.
-
-Sezer và cộng sự \cite{ref2} cũng tổng quan các phương pháp Deep Learning trong dự báo chuỗi thời gian tài chính và xác định các kiến trúc hồi quy là những phương pháp quan trọng trong lĩnh vực này.
-
-Những nghiên cứu trên tạo cơ sở cho việc lựa chọn LSTM làm mô hình cơ sở trong nghiên cứu đề xuất. Tuy nhiên, các mô hình LSTM chỉ sử dụng dữ liệu số chủ yếu học từ những quan sát thị trường lịch sử. Chúng không tự động truy xuất tài liệu tài chính bên ngoài hoặc khai thác trực tiếp thông tin trong tin tức tài chính. Hạn chế này tạo động lực nghiên cứu việc tích hợp LSTM với cơ chế truy xuất thông tin tài chính.
+Các nghiên cứu tiêu biểu về ứng dụng LSTM trong dự báo tài chính được tổng quan tại Mục 2.5.1. Điểm chung của các công trình này là chỉ khai thác dữ liệu giá và khối lượng giao dịch lịch sử, chưa tích hợp cơ chế truy xuất tài liệu tài chính theo thời điểm dự báo. Hạn chế này tạo động lực cho kiến trúc RA-DT-LSTM.
 
 
 \section{Retrieval-Augmented Generation trong dự báo tài chính}
 
 \subsection{Tổng quan về Retrieval-Augmented Generation}
 
-Retrieval-Augmented Generation (RAG) là phương pháp kết hợp hệ thống truy xuất thông tin với mô hình ngôn ngữ nhằm cung cấp khả năng tiếp cận tri thức bên ngoài trong quá trình tạo đầu ra. Các mô hình ngôn ngữ truyền thống chủ yếu dựa vào thông tin được mã hóa trong tham số của mô hình trong quá trình huấn luyện. Mặc dù có thể học được lượng kiến thức lớn, những mô hình này vẫn có thể thiếu thông tin mới hoặc không chứa đủ chi tiết cần thiết cho các tác vụ chuyên ngành.
+Retrieval-Augmented Generation  là phương pháp kết hợp hệ thống truy xuất thông tin với mô hình ngôn ngữ nhằm cung cấp khả năng tiếp cận tri thức bên ngoài trong quá trình tạo đầu ra. Các mô hình ngôn ngữ truyền thống chủ yếu dựa vào thông tin được mã hóa trong tham số của mô hình trong quá trình huấn luyện. Mặc dù có thể học được lượng kiến thức lớn, những mô hình này vẫn có thể thiếu thông tin mới hoặc không chứa đủ chi tiết cần thiết cho các tác vụ chuyên ngành.
 
 Lewis và cộng sự \cite{ref7} giới thiệu kiến trúc RAG tổng quát vào năm 2020, kết hợp mô hình Sequence-to-Sequence được tiền huấn luyện với một nguồn tri thức phi tham số bên ngoài.
 
@@ -402,7 +394,7 @@ Cách tiếp cận này có thể được gọi là \textbf{Retrieval-Augmented
   \item Xây dựng truy vấn dựa trên thông tin có sẵn tại thời điểm dự báo.
   \item Truy xuất các tài liệu tài chính lịch sử có liên quan.
   \item Mã hóa tài liệu thành các biểu diễn số.
-  \item Tích hợp các biểu diễn này với biểu diễn thị trường từ LSTM.
+  \item Tích hợp các biểu diễn này với biểu diễn thị trường từ bộ mã hóa Attention-BiLSTM.
   \item Tạo dự báo về giá trị lợi suất và hướng biến động.
 \end{enumerate}
 
@@ -631,7 +623,7 @@ Thí nghiệm này giúp đánh giá liệu việc tăng số lượng tài li�
 
 Một trong những vấn đề quan trọng nhất khi áp dụng RAG vào dự báo tài chính là ngăn chặn hiện tượng rò rỉ thông tin tương lai.
 
-Hệ thống truy xuất có thể tìm thấy những tài liệu rất liên quan đến biến động cổ phiếu trong quá khứ nhưng được công bố sau thời điểm dự báo.Nếu sử dụng những tài liệu này, kết quả đánh giá sẽ không phản ánh đúng tình huống thực tế vì thông tin chưa tồn tại tại thời điểm đưa ra dự báo. Ví dụ, giả sử một dự báo được thực hiện lúc 16:00 theo múi giờ miền Đông Hoa Kỳ vào ngày 10 tháng 6. Một bài báo tài chính được công bố lúc 17:30 cùng ngày không được phép sử dụng trong dự báo đó, ngay cả khi bài báo thảo luận về biến động giá trong cùng phiên giao dịch. Vì vậy, hệ thống truy xuất phải đảm bảo:
+Hệ thống truy xuất có thể tìm thấy những tài liệu rất liên quan đến biến động cổ phiếu trong quá khứ nhưng được công bố sau thời điểm dự báo. Nếu sử dụng những tài liệu này, kết quả đánh giá sẽ không phản ánh đúng tình huống thực tế vì thông tin chưa tồn tại tại thời điểm đưa ra dự báo. Ví dụ, giả sử một dự báo được thực hiện lúc 16:00 theo múi giờ miền Đông Hoa Kỳ vào ngày 10 tháng 6. Một bài báo tài chính được công bố lúc 17:30 cùng ngày không được phép sử dụng trong dự báo đó, ngay cả khi bài báo thảo luận về biến động giá trong cùng phiên giao dịch. Vì vậy, hệ thống truy xuất phải đảm bảo:
 
 \[
 t_{available}(d)\leq t_{prediction}
@@ -648,7 +640,7 @@ Trong đó:
 
 \textbf{Ứng dụng trong nghiên cứu đề xuất}
 
-RA-DT-LSTM sẽ sử dụng các tin tức tài chính lịch sử thỏa mãn điều kiện về thời gian tại thời điểm dự báo. Các bài báo được công bố sau thời điểm dự báo sẽ bị loại khỏi tập ứng viên truy xuất. Quy tắc lọc thời gian được áp dụng trước bước xếp hạng tài liệu cuối cùng.
+Quy tắc lọc thời gian được cụ thể hóa trong Mục 3.4 và được kiểm tra tự động ở Chương 5 trước khi đánh giá thực nghiệm.
 
 
 \section{Phân tích cảm xúc tài chính và học đa phương thức}
@@ -1048,7 +1040,7 @@ Chương này đã trình bày cơ sở lý thuyết và tổng quan các nghiê
 
 Thứ nhất, chương đã giới thiệu bài toán dự báo thị trường chứng khoán, bao gồm những đặc điểm của chuỗi thời gian tài chính, tính không dừng, hiện tượng cụm biến động và vai trò của thông tin tài chính bên ngoài.
 
-Thứ hai, chương đã phân tích kiến trúc RNN và LSTM. LSTM cung cấp nền tảng để học các phụ thuộc theo thời gian từ dữ liệu thị trường lịch sử, trong khi BiLSTM là phương án biểu diễn thay thế có khả năng xử lý chuỗi đầu vào lịch sử theo hai chiều.
+Thứ hai, chương đã phân tích kiến trúc RNN, LSTM và BiLSTM. LSTM cung cấp nền tảng để học các phụ thuộc theo thời gian từ dữ liệu thị trường lịch sử, BiLSTM xử lý chuỗi theo hai chiều, còn Attention-BiLSTM tổng hợp các trạng thái ẩn bằng cơ chế attention.
 
 Thứ ba, chương đã trình bày Retrieval-Augmented Generation và phương pháp điều chỉnh RAG cho dự báo tài chính. Những thành phần như tiền xử lý tài liệu, Embeddings, Sparse Retrieval, Dense Retrieval, Hybrid Retrieval, Reranking và Point-in-Time Filtering đã được phân tích.
 
@@ -1059,7 +1051,7 @@ Cuối cùng, các nghiên cứu liên quan đã được so sánh nhằm xác �
 Dựa trên tổng quan lý thuyết, kiến trúc RA-DT-LSTM được đề xuất sẽ nghiên cứu sự kết hợp của:
 
 \begin{enumerate}
-  \item Các quan sát thị trường số lịch sử thông qua BiLSTM.
+  \item Các quan sát thị trường số lịch sử thông qua Attention-BiLSTM.
   \item Tin tức tài chính thông qua truy xuất theo thời điểm.
   \item Biểu diễn tài liệu tài chính thông qua FinBERT.
   \item Tích hợp dữ liệu số và văn bản thông qua Cross-Attention và Gated Fusion.
