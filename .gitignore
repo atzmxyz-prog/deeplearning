@@ -20,7 +20,6 @@ data/processed/prices_checked_30/
 data/features_30/
 data/index_30/
 data/results_30/
-experiments/**/checkpoint.pt
 experiments/**/predictions.csv
 experiments/**/tensorboard/
 experiments/**/train.log
